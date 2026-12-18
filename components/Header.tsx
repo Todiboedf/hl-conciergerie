@@ -5,70 +5,54 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { HLLogo } from "@/components/ui/HLLogo";
+import { Logo } from "@/components/ui/Logo";
 import { PremiumButton } from "@/components/ui/PremiumButton";
-import type { NavLink } from "@/lib/types";
+import { NAV_LINKS, SITE } from "@/lib/site";
 
-const NAV_LINKS: NavLink[] = [
-  { label: "Services", href: "/services" },
-  { label: "Diagnostic", href: "/diagnostic" },
-  { label: "Propriétaires", href: "/proprietaires" },
-  { label: "À propos", href: "/a-propos" },
-  { label: "Contact", href: "/contact" },
-];
+const MOBILE_MENU_ID = "menu-principal-mobile";
 
-/** Retourne true si le lien correspond à la page courante. */
+/** Vrai si le lien correspond à la page courante (ou à une de ses sous-pages). */
 function isLinkActive(pathname: string | null, href: string): boolean {
   if (!pathname) return false;
-  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * En-tête collant du site : logo, navigation, action principale.
+ * Sous 1024 px, la navigation se replie dans un menu déroulant.
+ */
 export function Header() {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
+  // Échap referme le menu mobile.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
     };
-  }, [mobileOpen]);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-        scrolled
-          ? "backdrop-blur-md bg-black/80 border-b border-gold/15"
-          : "bg-transparent border-b border-transparent",
-      )}
-    >
-      <div className="container-hl flex items-center justify-between py-4 lg:py-5">
-        {/* Logo officiel H&L */}
+    <header className="sticky top-0 z-50 border-b border-ligne bg-creme">
+      <div className="conteneur flex h-[var(--header-height)] items-center gap-5">
         <Link
           href="/"
-          className="group inline-flex items-center"
-          aria-label="H&L Conciergerie, retour à l'accueil"
+          onClick={closeMenu}
+          aria-label={`${SITE.name}, retour à l'accueil`}
+          className="shrink-0"
         >
-          <HLLogo
-            variant="gold"
-            size={96}
-            priority
-            className="transition-transform duration-500 group-hover:scale-[1.03]"
-          />
+          <Logo />
         </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-10">
+        <nav
+          aria-label="Navigation principale"
+          className="hidden flex-1 items-center justify-center gap-[34px] lg:flex"
+        >
           {NAV_LINKS.map((link) => {
             const active = isLinkActive(pathname, link.href);
             return (
@@ -77,82 +61,77 @@ export function Header() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative text-[12px] uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-black",
-                  active
-                    ? "text-gold"
-                    : "text-bone/80 hover:text-gold",
-                )}
-              >
-                <span className="relative">
-                  {link.label}
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-0 right-0 -bottom-1.5 h-px bg-gold"
-                    />
-                  )}
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* CTA desktop + burger mobile */}
-        <div className="flex items-center gap-3">
-          <div className="hidden lg:block">
-            <PremiumButton href="/diagnostic" variant="primary" size="sm">
-              Diagnostic gratuit
-            </PremiumButton>
-          </div>
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            className="lg:hidden p-2 text-bone hover:text-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-black cursor-pointer"
-            aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile drawer */}
-      <div
-        className={cn(
-          "lg:hidden fixed inset-x-0 top-[64px] bottom-0 bg-black/98 backdrop-blur-xl border-t border-gold/15 transition-all duration-500",
-          mobileOpen
-            ? "opacity-100 pointer-events-auto translate-y-0"
-            : "opacity-0 pointer-events-none -translate-y-2",
-        )}
-      >
-        <nav className="container-hl flex flex-col gap-1 py-10">
-          {NAV_LINKS.map((link) => {
-            const active = isLinkActive(pathname, link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "font-display text-3xl tracking-wide py-4 border-b border-gold/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-black",
-                  active ? "text-gold" : "text-bone hover:text-gold",
+                  "py-3 font-display text-[15px] font-semibold tracking-normal whitespace-nowrap transition-colors duration-200",
+                  active ? "text-royal" : "text-marine hover:text-royal",
                 )}
               >
                 {link.label}
               </Link>
             );
           })}
-          <div className="pt-8">
-            <PremiumButton
-              href="/diagnostic"
-              variant="primary"
-              size="md"
-              className="w-full"
-            >
-              Diagnostic gratuit
-            </PremiumButton>
-          </div>
+        </nav>
+
+        <div className="ml-auto flex items-center gap-3 lg:ml-0">
+          <PremiumButton
+            href="/diagnostic"
+            size="sm"
+            withArrow
+            className="hidden sm:inline-flex"
+          >
+            Estimer mes revenus
+          </PremiumButton>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={menuOpen}
+            aria-controls={MOBILE_MENU_ID}
+            className="flex size-[46px] cursor-pointer items-center justify-center rounded-xl border border-input bg-white text-marine lg:hidden"
+          >
+            {menuOpen ? (
+              <X aria-hidden="true" size={22} strokeWidth={2} />
+            ) : (
+              <Menu aria-hidden="true" size={22} strokeWidth={2} />
+            )}
+          </button>
+        </div>
+      </div>
+
+      <div
+        id={MOBILE_MENU_ID}
+        hidden={!menuOpen}
+        className="absolute inset-x-0 top-full border-b border-ligne bg-creme shadow-lg shadow-marine/15 lg:hidden"
+      >
+        <nav
+          aria-label="Navigation principale, menu mobile"
+          className="conteneur flex flex-col pt-2 pb-6"
+        >
+          {NAV_LINKS.map((link) => {
+            const active = isLinkActive(pathname, link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={closeMenu}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "border-b border-ligne py-4 font-display text-xl font-semibold tracking-normal",
+                  active ? "text-royal" : "text-marine",
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+          <PremiumButton
+            href="/diagnostic"
+            size="lg"
+            withArrow
+            className="mt-6 w-full"
+          >
+            Estimer mes revenus
+          </PremiumButton>
         </nav>
       </div>
     </header>

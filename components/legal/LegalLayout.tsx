@@ -1,24 +1,25 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { GoldDivider } from "@/components/ui/GoldDivider";
-import { fadeUp, staggerContainer } from "@/lib/motion";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 
 interface LegalLayoutProps {
   eyebrow: string;
   title: string;
   lastUpdate: string;
-  intro?: string;
+  intro?: ReactNode;
   children: ReactNode;
 }
 
+const OTHER_DOCUMENTS = [
+  { label: "Mentions légales", href: "/mentions-legales" },
+  { label: "Politique de confidentialité", href: "/confidentialite" },
+  { label: "Conditions générales de service", href: "/cgv" },
+];
+
 /**
- * Layout partagé par les pages légales (mentions, confidentialité, CGV).
- * Fond cream, container étroit (max-w 760px), typographie calme.
- * Toutes les sections partagent la même anatomie : hero compact,
- * corps en sections numérotées, cross-links en bas.
+ * Gabarit des pages légales (mentions, confidentialité, conditions
+ * générales) : colonne de lecture étroite sur fond crème, sections
+ * numérotées, renvois entre documents en bas de page.
  */
 export function LegalLayout({
   eyebrow,
@@ -28,107 +29,44 @@ export function LegalLayout({
   children,
 }: LegalLayoutProps) {
   return (
-    <section className="relative isolate overflow-hidden bg-cream text-black">
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={staggerContainer}
-        className="container-hl relative z-10"
-        style={{
-          paddingTop: "calc(var(--header-height) + 5rem)",
-          paddingBottom: "8rem",
-        }}
-      >
-        <div className="mx-auto" style={{ maxWidth: "760px" }}>
-          {/* En-tête */}
-          <motion.span
-            variants={fadeUp}
-            className="block text-[11px] font-medium uppercase tracking-[0.22em] text-gold-dark"
-          >
-            {eyebrow}
-          </motion.span>
-
-          <motion.div variants={fadeUp} className="mt-6">
-            <GoldDivider width="sm" align="left" />
-          </motion.div>
-
-          <motion.h1
-            variants={fadeUp}
-            className="mt-8 font-display font-light text-black leading-[1.05] tracking-[-0.01em]"
-            style={{
-              fontSize: "clamp(36px, 5vw, 64px)",
-              textWrap: "balance",
-            }}
-          >
-            {title}
-          </motion.h1>
-
-          <motion.p
-            variants={fadeUp}
-            className="mt-6 text-[12px] uppercase tracking-[0.18em] text-black/50"
-          >
-            Dernière mise à jour · {lastUpdate}
-          </motion.p>
+    <section className="bg-creme">
+      <div className="conteneur section-y">
+        <div className="mx-auto max-w-[760px]">
+          <SectionHeading as="h1" eyebrow={eyebrow} title={title} />
+          <p className="mt-5 text-sm text-ardoise">
+            Dernière mise à jour&nbsp;: {lastUpdate}
+          </p>
 
           {intro && (
-            <motion.p
-              variants={fadeUp}
-              className="mt-10 text-[15px] md:text-[16px] leading-[1.8] text-black/75 font-light"
-              style={{ textWrap: "pretty" }}
-            >
+            <p className="mt-8 text-[17px] leading-[1.7] text-ardoise">
               {intro}
-            </motion.p>
+            </p>
           )}
 
-          <motion.div variants={fadeUp} className="mt-12">
-            <GoldDivider width="md" align="left" />
-          </motion.div>
-
-          {/* Corps du document */}
-          <motion.div
-            variants={fadeUp}
-            className="legal-body mt-14 text-[15px] leading-[1.85] text-black/80 font-light"
-          >
+          <div className="legal-body mt-10 border-t border-ligne pt-10">
             {children}
-          </motion.div>
+          </div>
 
-          {/* Cross-links */}
-          <motion.div
-            variants={fadeUp}
-            className="mt-20 pt-10 border-t border-gold-dark/25"
+          <nav
+            aria-label="Autres documents"
+            className="mt-16 border-t border-ligne pt-8"
           >
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-gold-dark">
-              Autres documents
-            </p>
-            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-[14px]">
-              <li>
-                <Link
-                  href="/mentions-legales"
-                  className="text-black hover:text-gold-dark transition-colors underline underline-offset-4 decoration-gold-dark/30 hover:decoration-gold-dark"
-                >
-                  Mentions légales
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/confidentialite"
-                  className="text-black hover:text-gold-dark transition-colors underline underline-offset-4 decoration-gold-dark/30 hover:decoration-gold-dark"
-                >
-                  Politique de confidentialité
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/cgv"
-                  className="text-black hover:text-gold-dark transition-colors underline underline-offset-4 decoration-gold-dark/30 hover:decoration-gold-dark"
-                >
-                  Conditions générales de service
-                </Link>
-              </li>
+            <p className="surtitre">Autres documents</p>
+            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-[15px]">
+              {OTHER_DOCUMENTS.map((doc) => (
+                <li key={doc.href}>
+                  <Link
+                    href={doc.href}
+                    className="text-royal underline underline-offset-4 hover:text-marine"
+                  >
+                    {doc.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </motion.div>
+          </nav>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }
@@ -139,28 +77,15 @@ interface LegalSectionProps {
   children: ReactNode;
 }
 
-/**
- * Section typée pour documents légaux : numéro romain/arabe discret,
- * titre serif, corps. On l'utilise à l'intérieur de LegalLayout.
- */
+/** Section numérotée d'un document légal, à placer dans `LegalLayout`. */
 export function LegalSection({ number, title, children }: LegalSectionProps) {
   return (
-    <section className="mt-12 first:mt-0 scroll-mt-28">
-      <div className="flex items-baseline gap-4">
-        <span className="font-display font-light text-gold-dark leading-none text-[22px]">
-          {number}
-        </span>
-        <h2
-          className="font-display font-normal text-black leading-tight"
-          style={{
-            fontSize: "clamp(22px, 2.4vw, 28px)",
-            textWrap: "balance",
-          }}
-        >
-          {title}
-        </h2>
-      </div>
-      <div className="mt-5 space-y-4 text-[14.5px] md:text-[15px] leading-[1.85] text-black/75 font-light">
+    <section className="mt-12 first:mt-0">
+      <h2 className="flex items-baseline gap-3 text-[clamp(1.25rem,2.2vw,1.625rem)] leading-tight">
+        <span className="text-royal">{number}</span>
+        <span>{title}</span>
+      </h2>
+      <div className="mt-4 space-y-4 text-[15.5px] leading-[1.75] text-ardoise">
         {children}
       </div>
     </section>

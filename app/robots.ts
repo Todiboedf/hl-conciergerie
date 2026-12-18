@@ -1,23 +1,20 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 /**
- * robots.txt généré automatiquement par Next.js à /robots.txt.
- * Autorise tout le crawl sauf /api et /admin, et pointe vers le
- * sitemap généré par app/sitemap.ts.
+ * robots.txt, servi par Next.js à /robots.txt. Tout est ouvert à
+ * l'exploration sauf les routes d'API, et le plan du site est indiqué.
  */
-
 export default function robots(): MetadataRoute.Robots {
-  const base =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://hl-conciergerie.com";
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/admin/"],
+        disallow: ["/api/"],
       },
     ],
-    sitemap: `${base}/sitemap.xml`,
-    host: base,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

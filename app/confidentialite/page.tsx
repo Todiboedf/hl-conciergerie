@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité",
   description:
-    "Politique de confidentialité de H&L Conciergerie : finalités, base légale, durée de conservation, droits des utilisateurs et cookies.",
+    "Politique de confidentialité de Cap Rivage\u00A0: finalités, base légale, durée de conservation, droits des utilisateurs et cookies.",
   alternates: { canonical: "/confidentialite" },
   robots: { index: true, follow: false },
 };
@@ -14,21 +15,25 @@ export default function ConfidentialitePage() {
     <LegalLayout
       eyebrow="Protection des données"
       title="Politique de confidentialité"
-      lastUpdate="avril 2026"
-      intro="La présente politique de confidentialité décrit la manière dont HL GROUP SAS (ci-après « H&L Conciergerie ») collecte, utilise et protège les données à caractère personnel des visiteurs et des utilisateurs du site hl-conciergerie.com, conformément au Règlement général sur la protection des données (RGPD, Règlement UE 2016/679) et à la loi Informatique et Libertés du 6 janvier 1978 modifiée."
+      lastUpdate="décembre 2026"
+      intro={
+        <>
+          La présente politique de confidentialité décrit la manière dont HL Group, société en cours d&apos;immatriculation (ci-après «&nbsp;Cap Rivage&nbsp;») collecte, utilise et protège les données à caractère personnel des visiteurs et des utilisateurs du site {SITE.domain}, conformément au Règlement général sur la protection des données (RGPD, Règlement UE 2016/679) et à la loi Informatique et Libertés du 6 janvier 1978 modifiée.
+        </>
+      }
     >
       <LegalSection number="1." title="Responsable du traitement">
         <p>
-          Le responsable du traitement est <strong>HL GROUP SAS</strong>,
-          société par actions simplifiée, siège social à Nice
-          (Alpes-Maritimes, France), agissant sous l&apos;enseigne commerciale{" "}
-          <strong>H&amp;L Conciergerie</strong>. Toute demande relative au
-          traitement de vos données personnelles peut être adressée à :{" "}
+          Le responsable du traitement est <strong>HL Group</strong>,
+          société en cours d&apos;immatriculation, dont le siège sera situé à
+          Nice (Alpes-Maritimes, France), agissant sous l&apos;enseigne
+          commerciale{" "}
+          <strong>Cap Rivage</strong>. Toute demande relative au
+          traitement de vos données personnelles peut être adressée à&nbsp;:{" "}
           <a
-            href="mailto:contact@hl-conciergerie.com"
-            className="text-gold-dark underline underline-offset-4"
+            href={`mailto:${SITE.email}`}
           >
-            contact@hl-conciergerie.com
+            {SITE.email}
           </a>
           .
         </p>
@@ -40,7 +45,7 @@ export default function ConfidentialitePage() {
           la fourniture de nos services, et toujours de manière transparente.
           Les catégories de données concernées sont les suivantes&nbsp;:
         </p>
-        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-gold-dark">
+        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-royal">
           <li>
             <strong>Données d&apos;identification</strong>&nbsp;: prénom, nom,
             adresse email, numéro de téléphone (facultatif). Collectées via
@@ -67,7 +72,7 @@ export default function ConfidentialitePage() {
 
       <LegalSection number="3." title="Finalités du traitement">
         <p>Vos données personnelles sont traitées pour les finalités suivantes&nbsp;:</p>
-        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-gold-dark">
+        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-royal">
           <li>
             Répondre à vos demandes de contact, de qualification et de
             devis, et vous adresser des réponses personnalisées.
@@ -97,9 +102,9 @@ export default function ConfidentialitePage() {
           Les traitements sont fondés sur les bases légales suivantes au
           sens de l&apos;article 6 du RGPD&nbsp;:
         </p>
-        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-gold-dark">
+        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-royal">
           <li>
-            <strong>Consentement</strong> (art. 6.1.a) pour les données de
+            <strong>Consentement</strong>{" "}(art. 6.1.a) pour les données de
             navigation issues d&apos;outils de mesure d&apos;audience et
             pour la newsletter le cas échéant.
           </li>
@@ -125,7 +130,7 @@ export default function ConfidentialitePage() {
           Les durées de conservation des données sont alignées sur les
           finalités de traitement&nbsp;:
         </p>
-        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-gold-dark">
+        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-royal">
           <li>
             Données des formulaires de contact et de diagnostic&nbsp;: jusqu&apos;à
             <strong> 3 ans </strong> à compter du dernier échange, au titre
@@ -154,24 +159,23 @@ export default function ConfidentialitePage() {
 
       <LegalSection number="6." title="Destinataires des données">
         <p>
-          Vos données personnelles sont destinées exclusivement à HL GROUP
-          SAS et à ses équipes habilitées (fondateurs, opérations, relation
+          Vos données personnelles sont destinées exclusivement à HL Group et à ses équipes habilitées (fondateurs, opérations, relation
           propriétaire). Elles peuvent être partagées, dans la stricte
           mesure nécessaire à l&apos;exécution de nos services, avec les
           sous-traitants suivants&nbsp;:
         </p>
-        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-gold-dark">
+        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-royal">
           <li>
-            <strong>Vercel Inc.</strong> (États-Unis) pour
+            <strong>Vercel Inc.</strong>{" "}(États-Unis) pour
             l&apos;hébergement du site, sous couvert des clauses
             contractuelles types de la Commission européenne.
           </li>
           <li>
-            <strong>Resend</strong> (États-Unis) pour l&apos;envoi des
+            <strong>Resend</strong>{" "}(États-Unis) pour l&apos;envoi des
             emails transactionnels issus des formulaires.
           </li>
           <li>
-            <strong>Anthropic (Claude API)</strong> (États-Unis) pour le
+            <strong>Anthropic (Claude API)</strong>{" "}(États-Unis) pour le
             traitement du diagnostic de rentabilité&nbsp;; aucune donnée
             personnelle directement identifiante n&apos;est transmise à ce
             sous-traitant.
@@ -192,7 +196,7 @@ export default function ConfidentialitePage() {
           Conformément au RGPD et à la loi Informatique et Libertés, vous
           disposez des droits suivants sur vos données personnelles&nbsp;:
         </p>
-        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-gold-dark">
+        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-royal">
           <li>
             <strong>Droit d&apos;accès</strong>&nbsp;: obtenir la
             confirmation que vos données sont traitées et en recevoir copie.
@@ -226,10 +230,9 @@ export default function ConfidentialitePage() {
         <p className="mt-4">
           Pour exercer ces droits, contactez-nous à{" "}
           <a
-            href="mailto:contact@hl-conciergerie.com"
-            className="text-gold-dark underline underline-offset-4"
+            href={`mailto:${SITE.email}`}
           >
-            contact@hl-conciergerie.com
+            {SITE.email}
           </a>{" "}
           en précisant votre demande et en joignant, si nécessaire, une
           pièce d&apos;identité. Nous vous répondrons dans un délai maximal
@@ -239,7 +242,6 @@ export default function ConfidentialitePage() {
             href="https://www.cnil.fr"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-gold-dark underline underline-offset-4"
           >
             www.cnil.fr
           </a>
@@ -249,10 +251,10 @@ export default function ConfidentialitePage() {
 
       <LegalSection number="8." title="Cookies et traceurs">
         <p>
-          Le site hl-conciergerie.com utilise des cookies et traceurs dans une
+          Le site {SITE.domain}{" "}utilise des cookies et traceurs dans une
           double finalité&nbsp;:
         </p>
-        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-gold-dark">
+        <ul className="mt-4 space-y-2 list-disc list-outside pl-6 marker:text-royal">
           <li>
             <strong>Cookies strictement nécessaires</strong>&nbsp;: assurent
             le fonctionnement technique du site et la sécurité des sessions.
@@ -275,7 +277,7 @@ export default function ConfidentialitePage() {
 
       <LegalSection number="9." title="Sécurité des données">
         <p>
-          HL GROUP SAS met en œuvre les mesures techniques et
+          HL Group met en œuvre les mesures techniques et
           organisationnelles appropriées pour protéger vos données
           personnelles contre la perte, le vol, l&apos;accès non autorisé,
           la divulgation, la modification ou la destruction. Les échanges
@@ -288,16 +290,15 @@ export default function ConfidentialitePage() {
 
       <LegalSection number="10." title="Contact délégué à la protection des données">
         <p>
-          HL GROUP SAS n&apos;a pas l&apos;obligation de désigner un
+          HL Group n&apos;a pas l&apos;obligation de désigner un
           délégué à la protection des données (DPO) au sens de
           l&apos;article 37 du RGPD. Pour toute question relative à la
           protection de vos données, contactez directement le responsable
-          du traitement à :{" "}
+          du traitement à&nbsp;:{" "}
           <a
-            href="mailto:contact@hl-conciergerie.com"
-            className="text-gold-dark underline underline-offset-4"
+            href={`mailto:${SITE.email}`}
           >
-            contact@hl-conciergerie.com
+            {SITE.email}
           </a>
           .
         </p>

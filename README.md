@@ -1,69 +1,59 @@
-# H&L Conciergerie
+# Cap Rivage
 
-Site vitrine premium pour HL GROUP SAS, conciergerie haut de gamme à Nice et sur la Côte d'Azur.
+Site vitrine de Cap Rivage, conciergerie de location courte durée à Nice (société HL Group, en cours d'immatriculation).
+
+Les règles de marque, de contenu et de code sont dans [`CLAUDE.md`](./CLAUDE.md).
 
 ## Stack
 
-- **Next.js 16** (App Router, Turbopack)
-- **React 19**
-- **TypeScript** (strict)
-- **Tailwind CSS 4**
-- **Framer Motion** — animations premium
-- **Lucide React** — icônes
-- **Resend** — emails transactionnels (formulaire contact)
-- **Anthropic Claude SDK** — moteur du diagnostic de rentabilité
-- **shadcn/ui** + **Base UI** — composants accessibles (accordion, form, toasts)
+- **Next.js 16** (App Router, Turbopack), **React 19**, **TypeScript** strict
+- **Tailwind CSS 4**, composants maison sur primitives **Base UI**
+- **Lucide React** pour les icônes
+- **Resend** pour les e-mails, **SDK Anthropic** pour l'outil d'estimation
 
 ## Pages
 
-| Route                 | Description                                    |
-| --------------------- | ---------------------------------------------- |
-| `/`                   | Landing principale (hero, packs, diagnostic)   |
-| `/services`           | Détail des 3 packs (Essentiel, Premium, Signature) et tableau comparatif |
-| `/a-propos`           | Histoire, fondateurs Haas & Lieater, valeurs, conformité |
-| `/contact`            | Formulaire de contact et infos directes        |
-| `/diagnostic`         | Outil de diagnostic de rentabilité (bientôt)   |
-| `/proprietaires`      | Espace propriétaires (bientôt)                 |
-| `/voyageurs`          | Espace voyageurs (bientôt)                     |
-| `/mentions-legales`   | Mentions légales                               |
-| `/confidentialite`    | Politique de confidentialité                   |
-| `/cgv`                | Conditions générales de vente                  |
+| Route | Contenu |
+| --- | --- |
+| `/` | Accueil : promesse, fonctionnement, formules, estimation rapide, questions |
+| `/services` | Les trois formules (Essentiel, Premium, Signature) et le comparatif |
+| `/diagnostic` | Outil d'estimation des revenus, en quatre étapes |
+| `/a-propos` | Histoire, fondateurs, principes, cadre légal |
+| `/contact` | Formulaire de contact |
+| `/mentions-legales`, `/confidentialite`, `/cgv` | Pages légales |
+
+`/proprietaires` et `/voyageurs` n'existent plus : elles renvoient vers l'accueil.
 
 ## Développement
 
 ```bash
-npm install          # installe les dépendances
-npm run dev          # lance le serveur de développement sur http://localhost:3000
-npm run build        # build de production
-npm run lint         # vérification ESLint
-npm run check        # lint + build enchaînés (à lancer avant chaque push)
+npm install        # installe les dépendances
+npm run dev        # serveur de développement sur http://localhost:3000
+npm run lint       # ESLint, puis contrôle des espaces perdues en JSX
+npm run build      # build de production
+npm run check      # lint puis build, à lancer avant chaque push
 ```
 
 ## Variables d'environnement
 
-Copier `.env.example` en `.env.local` et renseigner les valeurs si besoin. Le site fonctionne sans aucune variable en développement — le formulaire de contact utilise un fallback local quand `RESEND_API_KEY` n'est pas défini, et le diagnostic Claude est pour l'instant en placeholder.
+Copier `.env.example` en `.env.local`. Aucune variable n'est obligatoire en local.
 
-| Variable                 | Usage                                                      |
-| ------------------------ | ---------------------------------------------------------- |
-| `ANTHROPIC_API_KEY`      | Claude API, moteur du diagnostic de rentabilité            |
-| `RESEND_API_KEY`         | Resend, emails du formulaire de contact                    |
-| `RESEND_FROM_EMAIL`      | Expéditeur des emails (par défaut `onboarding@resend.dev`) |
-| `RESEND_TO_EMAIL`        | Adresse de réception des demandes de contact               |
-| `NEXT_PUBLIC_SITE_URL`   | URL publique du site, utilisée pour les meta Open Graph    |
-| `NEXT_PUBLIC_CLARITY_ID` | Microsoft Clarity, analytics comportementales (optionnel)  |
+| Variable | Rôle |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Estimation rédigée par Claude. Sans elle, une règle de calcul simple prend le relais. |
+| `RESEND_API_KEY` | Envoi des e-mails (contact, estimation). Sans elle : succès simulé en local, message d'erreur clair en ligne. |
+| `RESEND_FROM_EMAIL` | Expéditeur des e-mails |
+| `RESEND_TO_EMAIL` | Adresse qui reçoit les demandes |
+| `NEXT_PUBLIC_SITE_URL` | URL publique du site (liens, plan du site, image de partage) |
+| `NEXT_PUBLIC_CLARITY_ID` | Mesure d'audience Microsoft Clarity (optionnelle) |
+
+**À savoir** : tant que `RESEND_API_KEY` n'est pas renseignée sur Vercel, aucune demande n'arrive par e-mail. Le formulaire le dit au visiteur et lui donne l'adresse de contact.
 
 ## Déploiement
 
-Le site est prévu pour un déploiement sur **Vercel** (région `cdg1`, Paris). Aucune variable d'environnement n'est obligatoire pour un premier déploiement : les fallbacks permettent une mise en ligne immédiate sur une URL Vercel gratuite, puis un ajout progressif des clés API et du domaine custom.
+Vercel, région `cdg1` (Paris). Chaque `git push` crée un aperçu ; la branche `main` part en production.
 
-```bash
-# Premier déploiement
-vercel
+## Crédits
 
-# Mises à jour
-git push             # déploiement automatique via l'intégration Git de Vercel
-```
-
----
-
-© HL GROUP SAS, tous droits réservés.
+- Photo de la baie des Anges : 35MM North, diffusée sur Unsplash.
+- Polices Montserrat et Inter, sous licence SIL Open Font License (`app/fonts`).

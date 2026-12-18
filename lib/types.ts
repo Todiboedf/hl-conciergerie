@@ -1,5 +1,5 @@
 /**
- * H&L Conciergerie · Types partagés
+ * Cap Rivage · Types partagés
  */
 
 export type PackId = "essentiel" | "premium" | "signature";
@@ -10,6 +10,11 @@ export interface Pack {
   commission: number; // pourcentage (25, 28, 30)
   tagline: string;
   description: string;
+  /** À qui la formule s'adresse (page Formules). */
+  audience: string;
+  /** Puces courtes de la carte d'accueil. */
+  summary: string[];
+  /** Liste complète (page Formules). */
   features: string[];
   highlighted: boolean;
 }
@@ -31,9 +36,8 @@ export interface FAQItem {
 }
 
 /**
- * Données brutes des benchmarks Nice, réutilisées :
- * - Par la section MarketStats (affichage)
- * - Par le prompt du diagnostic Claude en Session 4 (calculs)
+ * Données brutes des benchmarks Nice, réutilisées par le prompt de
+ * l'outil d'estimation (calculs).
  */
 export interface NiceBenchmarks {
   occupancyRateMedian: number; // 0 à 1 (ex : 0.78)
@@ -41,5 +45,5 @@ export interface NiceBenchmarks {
   annualRevenueMedianEur: number; // revenu annuel médian par bien
   activeListings: number; // nombre d'annonces actives
   ranking: string; // positionnement national
-  sources: string[]; // sources sourcées pour audit
+  sources: string[]; // sources pour audit
 }

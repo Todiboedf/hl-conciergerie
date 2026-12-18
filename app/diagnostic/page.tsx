@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { DiagnosticPage } from "@/components/diagnostic/DiagnosticPage";
 
 export const metadata: Metadata = {
-  title: "Diagnostic de rentabilité locative · Gratuit",
+  title: "Estimation gratuite · Combien peut rapporter votre bien\u00A0?",
   description:
-    "Obtenez en deux minutes une estimation personnalisée du revenu locatif de votre bien à Nice. Outil gratuit, sans inscription, basé sur les données réelles du marché niçois.",
+    "Estimez en deux minutes les revenus de votre bien en location courte durée à Nice. Outil gratuit, sans inscription, fondé sur les données du marché niçois.",
   alternates: { canonical: "/diagnostic" },
   openGraph: {
-    title: "Diagnostic de rentabilité locative H&L Conciergerie",
+    title: "Estimation gratuite des revenus de votre bien à Nice",
     description:
-      "Estimation personnalisée du revenu de votre bien à Nice. Gratuit, sans inscription, deux minutes.",
+      "Décrivez votre bien en quatre étapes et obtenez une estimation de ses revenus en location courte durée.",
     url: "/diagnostic",
     type: "website",
   },

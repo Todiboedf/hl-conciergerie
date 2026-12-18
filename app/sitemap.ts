@@ -1,13 +1,11 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 /**
- * Sitemap généré automatiquement par Next.js à /sitemap.xml.
- * Les URLs sont calculées à partir de NEXT_PUBLIC_SITE_URL pour
- * rester cohérentes entre preview Vercel et domaine custom.
+ * Plan du site, servi par Next.js à /sitemap.xml.
+ * Les adresses partent de NEXT_PUBLIC_SITE_URL pour rester justes
+ * entre les aperçus Vercel et le domaine définitif.
  */
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://hl-conciergerie.com";
 
 interface RouteConfig {
   path: string;
@@ -17,15 +15,13 @@ interface RouteConfig {
 
 const ROUTES: RouteConfig[] = [
   { path: "/", changeFrequency: "weekly", priority: 1.0 },
-  { path: "/diagnostic", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/proprietaires", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/voyageurs", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/services", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/diagnostic", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/services", changeFrequency: "monthly", priority: 0.8 },
   { path: "/a-propos", changeFrequency: "monthly", priority: 0.5 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.5 },
-  { path: "/mentions-legales", changeFrequency: "monthly", priority: 0.5 },
-  { path: "/confidentialite", changeFrequency: "monthly", priority: 0.5 },
-  { path: "/cgv", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/mentions-legales", changeFrequency: "yearly", priority: 0.2 },
+  { path: "/confidentialite", changeFrequency: "yearly", priority: 0.2 },
+  { path: "/cgv", changeFrequency: "yearly", priority: 0.2 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

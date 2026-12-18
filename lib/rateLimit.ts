@@ -61,6 +61,11 @@ export function isAllowedOrigin(request: Request): boolean {
   const allowed = [
     "hl-conciergerie.com",
     "www.hl-conciergerie.com",
+    // Futur domaine de la marque, pour que les formulaires fonctionnent dès la bascule.
+    "caprivage.fr",
+    "www.caprivage.fr",
+    "caprivage.com",
+    "www.caprivage.com",
     "localhost",
     "127.0.0.1",
   ];

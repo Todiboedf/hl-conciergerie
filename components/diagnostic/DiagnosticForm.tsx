@@ -1,22 +1,19 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft,
-  ArrowRight,
-  Building2,
-  Home,
-  Loader2,
-  MapPin,
-  Sparkles,
-  User,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { Panel } from "@/components/ui/Panel";
 import { PremiumButton } from "@/components/ui/PremiumButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +32,15 @@ import {
   DiagnosticProgress,
 } from "@/components/diagnostic/DiagnosticProgress";
 import {
+  CHECKBOX_CLASS,
+  FIELD_CLASS,
+  FIELD_LABEL_CLASS,
+  SELECT_CONTENT_CLASS,
+  SELECT_ITEM_CLASS,
+} from "@/lib/fieldStyles";
+import { preferredScrollBehavior } from "@/lib/scroll";
+import { SITE } from "@/lib/site";
+import {
   BATHROOM_LABELS,
   BEDROOM_LABELS,
   CURRENT_RENTAL_LABELS,
@@ -49,6 +55,7 @@ import {
   type BedroomCount,
   type CurrentRental,
   type DiagnosticInput,
+  type DiagnosticResult,
   type Elevator,
   type FloorLevel,
   type GuestCapacity,
@@ -59,13 +66,15 @@ import {
 } from "@/lib/types/diagnostic";
 
 /**
- * Formulaire de diagnostic multi-étapes H&L (lead magnet #1 du site).
- * 4 étapes avec validation Zod progressive, transitions Framer Motion,
- * glass card cream, composants primitives @base-ui/react.
+ * Formulaire d'estimation en quatre étapes, avec validation Zod à
+ * chaque étape.
  *
- * Appelle POST /api/diagnostic à la soumission et passe le résultat
- * + l'input au parent (app/diagnostic/page.tsx) via onSuccess pour
- * basculer sur l'écran DiagnosticResult.
+ * Appelle POST /api/diagnostic à l'envoi et transmet le résultat et
+ * la saisie au parent via `onSuccess`, qui affiche DiagnosticResult.
+ *
+ * Pré-remplissage : le mini-formulaire de l'accueil arrive ici avec
+ * `?quartier=...&type=...&voyageurs=...`. Les valeurs reconnues
+ * initialisent les champs correspondants, les autres sont ignorées.
  */
 
 type StepErrors = Record<string, string>;
@@ -194,37 +203,111 @@ const step3Schema = z.object({
 const step4Schema = z.object({
   firstName: z.string().trim().min(1, "Prénom requis").max(80),
   lastName: z.string().trim().min(1, "Nom requis").max(80),
-  email: z.string().trim().email("Email invalide"),
+  email: z.string().trim().email("Adresse e-mail invalide"),
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   rgpd: z.literal(true, {
     message: "Consentement requis pour continuer",
   }),
 });
 
-// Types iconiques par étape (eyebrow)
-const STEP_ICONS: Record<number, LucideIcon> = {
-  0: Home,
-  1: MapPin,
-  2: Building2,
-  3: User,
-};
-
 export interface DiagnosticFormProps {
-  onSuccess: (args: {
-    input: DiagnosticInput;
-    result: import("@/lib/types/diagnostic").DiagnosticResult;
-  }) => void;
+  onSuccess: (args: { input: DiagnosticInput; result: DiagnosticResult }) => void;
 }
 
+/** Vrai si `value` est une des clés du dictionnaire de libellés. */
+function isKeyOf<T extends string>(
+  labels: Record<T, string>,
+  value: string | null,
+): value is T {
+  return value !== null && Object.hasOwn(labels, value);
+}
+
+/** État de départ du formulaire d'après les paramètres de l'adresse. */
+function initialStateFromSearch(search: string): FormState {
+  const params = new URLSearchParams(search);
+  const area = params.get("quartier");
+  const propertyType = params.get("type");
+  const guestCapacity = params.get("voyageurs");
+
+  return {
+    ...INITIAL_STATE,
+    area: isKeyOf(NICE_AREA_LABELS, area) ? area : "",
+    propertyType: isKeyOf(PROPERTY_TYPE_LABELS, propertyType)
+      ? propertyType
+      : "",
+    guestCapacity: isKeyOf(GUEST_CAPACITY_LABELS, guestCapacity)
+      ? guestCapacity
+      : "",
+  };
+}
+
+const subscribeToNothing = () => () => {};
+const getLocationSearch = () => window.location.search;
+const getServerSearch = () => "";
+
+/**
+ * Lit les paramètres de l'adresse sans casser le rendu statique de la
+ * page : vide côté serveur et pendant l'hydratation, réel ensuite.
+ * Le changement de `key` réinitialise alors le formulaire avec les
+ * valeurs pré-remplies.
+ */
 export function DiagnosticForm({ onSuccess }: DiagnosticFormProps) {
+  const search = useSyncExternalStore(
+    subscribeToNothing,
+    getLocationSearch,
+    getServerSearch,
+  );
+
+  return (
+    <DiagnosticFormSteps
+      key={search}
+      initialState={initialStateFromSearch(search)}
+      onSuccess={onSuccess}
+    />
+  );
+}
+
+interface DiagnosticFormStepsProps extends DiagnosticFormProps {
+  initialState: FormState;
+}
+
+function DiagnosticFormSteps({
+  onSuccess,
+  initialState,
+}: DiagnosticFormStepsProps) {
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
-  const [state, setState] = useState<FormState>(INITIAL_STATE);
+  const [state, setState] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<StepErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
   const totalSteps = DIAGNOSTIC_STEPS.length;
   const isLast = step === totalSteps - 1;
+
+  const topRef = useRef<HTMLDivElement | null>(null);
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const shownStep = useRef(step);
+
+  // À chaque changement d'étape : si le haut du formulaire n'est plus à
+  // l'écran, on y revient, puis on place le focus sur le titre de l'étape
+  // pour que la lecture reprenne au bon endroit (clavier, lecteur d'écran).
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+
+    const top = topRef.current;
+    if (top) {
+      const offset = parseFloat(getComputedStyle(top).scrollMarginTop) || 0;
+      const position = top.getBoundingClientRect().top;
+      if (position < offset || position > window.innerHeight / 2) {
+        top.scrollIntoView({
+          behavior: preferredScrollBehavior(),
+          block: "start",
+        });
+      }
+    }
+    headingRef.current?.focus({ preventScroll: true });
+  }, [step]);
 
   const update = useCallback(<K extends keyof FormState>(key: K, value: FormState[K]) => {
     setState((s) => ({ ...s, [key]: value }));
@@ -341,7 +424,7 @@ export function DiagnosticForm({ onSuccess }: DiagnosticFormProps) {
       });
       const data = (await response.json().catch(() => ({}))) as {
         success?: boolean;
-        result?: import("@/lib/types/diagnostic").DiagnosticResult;
+        result?: DiagnosticResult;
         error?: string;
       };
 
@@ -354,146 +437,112 @@ export function DiagnosticForm({ onSuccess }: DiagnosticFormProps) {
         return;
       }
 
-      toast.success("Estimation personnalisée générée.");
+      toast.success("Votre estimation est prête.");
       onSuccess({ input, result: data.result });
     } catch {
       setSubmitting(false);
       toast.error(
-        "Nous rencontrons une difficulté technique. Merci de réessayer ou de nous écrire à contact@hl-conciergerie.com.",
+        `Nous rencontrons une difficulté technique. Merci de réessayer ou de nous écrire à ${SITE.email}.`,
       );
     }
   }, [state, validateCurrentStep, onSuccess]);
 
-  const HeaderIcon = STEP_ICONS[step];
-
   const stepContent = useMemo(() => {
     switch (step) {
       case 0:
-        return (
-          <Step1
-            state={state}
-            errors={errors}
-            update={update}
-          />
-        );
+        return <Step1 state={state} errors={errors} update={update} />;
       case 1:
-        return (
-          <Step2
-            state={state}
-            errors={errors}
-            update={update}
-          />
-        );
+        return <Step2 state={state} errors={errors} update={update} />;
       case 2:
-        return (
-          <Step3
-            state={state}
-            errors={errors}
-            update={update}
-          />
-        );
+        return <Step3 state={state} errors={errors} update={update} />;
       case 3:
-        return (
-          <Step4
-            state={state}
-            errors={errors}
-            update={update}
-          />
-        );
+        return <Step4 state={state} errors={errors} update={update} />;
       default:
         return null;
     }
   }, [step, state, errors, update]);
 
   return (
-    <div className="w-full">
-      <DiagnosticProgress currentStep={step} className="mb-10 md:mb-12" />
+    <div
+      ref={topRef}
+      className="w-full scroll-mt-[calc(var(--header-height)+1.5rem)]"
+    >
+      <DiagnosticProgress currentStep={step} className="mb-8" />
 
-      <GlassCard variant="cream" className="p-5 sm:p-8 md:p-10 lg:p-12">
-        {/* Eyebrow + titre de l'étape */}
-        <div className="flex items-center gap-3 mb-6 md:mb-8">
-          <span className="flex h-9 w-9 items-center justify-center border border-gold-dark/40 bg-white/60">
-            <HeaderIcon
-              size={15}
-              strokeWidth={1.5}
-              className="text-gold-dark"
-              aria-hidden="true"
-            />
-          </span>
-          <div className="flex flex-col gap-0.5">
-            <span className="text-[10.5px] uppercase tracking-[0.22em] text-gold-dark font-medium">
-              Étape {step + 1} / {totalSteps}
-            </span>
-            <h2 className="font-display text-[24px] md:text-[28px] leading-tight text-black">
-              {DIAGNOSTIC_STEPS[step]?.label}
-            </h2>
-          </div>
-        </div>
+      <Panel className="p-5 sm:p-8 lg:p-10">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="mb-6 text-[clamp(1.375rem,2.2vw,1.75rem)] leading-tight outline-none"
+        >
+          {DIAGNOSTIC_STEPS[step]?.label}
+        </h2>
 
-        {/* Contenu animé */}
-        <div className="relative overflow-hidden">
+        {/* La marge négative laisse la place aux halos de focus des champs. */}
+        <div className="relative -m-1.5 overflow-hidden p-1.5">
           <AnimatePresence mode="wait" custom={direction} initial={false}>
             <motion.div
               key={step}
               custom={direction}
-              initial={{ opacity: 0, x: direction === 1 ? 40 : -40 }}
+              initial={{ opacity: 0, x: direction === 1 ? 24 : -24 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: direction === 1 ? -40 : 40 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, x: direction === 1 ? -24 : 24 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             >
               {stepContent}
             </motion.div>
           </AnimatePresence>
         </div>
 
-        {/* Navigation */}
-        <div className="mt-10 pt-6 border-t border-gold-dark/20 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="mt-8 flex flex-col-reverse gap-4 border-t border-ligne pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             {step > 0 && !submitting && (
-              <button
+              <PremiumButton
+                variant="ghost"
                 type="button"
                 onClick={goBack}
-                className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.18em] text-black/60 hover:text-gold-dark transition-colors font-medium"
+                className="px-1"
               >
-                <ArrowLeft size={14} strokeWidth={1.5} />
+                <ArrowLeft aria-hidden="true" size={18} strokeWidth={2} />
                 Retour
-              </button>
+              </PremiumButton>
             )}
           </div>
 
           <PremiumButton
-            variant="primary"
-            size={isLast ? "lg" : "md"}
+            size="lg"
             type="button"
             onClick={isLast ? handleSubmit : goNext}
             disabled={submitting}
-            className={cn(isLast && "w-full sm:w-auto")}
+            className="w-full sm:w-auto"
           >
             {submitting ? (
               <>
-                <Loader2 size={14} strokeWidth={1.8} className="animate-spin" />
+                <Loader2
+                  aria-hidden="true"
+                  size={18}
+                  strokeWidth={2}
+                  className="animate-spin"
+                />
                 Analyse en cours
               </>
             ) : isLast ? (
-              <>
-                <Sparkles size={14} strokeWidth={1.8} />
-                Obtenir mon estimation
-              </>
+              "Obtenir mon estimation"
             ) : (
               <>
                 Suivant
-                <ArrowRight size={14} strokeWidth={1.5} />
+                <ArrowRight aria-hidden="true" size={18} strokeWidth={2} />
               </>
             )}
           </PremiumButton>
         </div>
-      </GlassCard>
+      </Panel>
     </div>
   );
 }
 
 /* ============================================================
-   SOUS-COMPOSANTS DE CHAQUE ÉTAPE
+   BRIQUES COMMUNES AUX ÉTAPES
    ============================================================ */
 
 interface StepProps {
@@ -502,44 +551,87 @@ interface StepProps {
   update: <K extends keyof FormState>(key: K, value: FormState[K]) => void;
 }
 
-function FieldLabel({
-  children,
+/** Champ : libellé, contrôle, message d'erreur éventuel. */
+function Field({
+  label,
   required,
   error,
-  className,
   htmlFor,
+  labelId,
+  className,
+  children,
 }: {
-  children: React.ReactNode;
+  label: string;
   required?: boolean;
   error?: string;
-  className?: string;
+  /** Identifiant du contrôle (saisie, déclencheur de liste). */
   htmlFor?: string;
+  /** Identifiant du libellé, pour `aria-labelledby` d'un groupe radio. */
+  labelId?: string;
+  className?: string;
+  children: React.ReactNode;
 }) {
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
-      <Label
-        htmlFor={htmlFor}
-        className="text-[10.5px] uppercase tracking-[0.22em] text-gold-dark font-medium"
-      >
-        {children}
-        {required && <span className="text-gold-dark/60 ml-0.5">*</span>}
-        {error && (
-          <span className="normal-case tracking-normal text-[11.5px] text-red-700 font-medium ml-2">
-            {error}
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <Label htmlFor={htmlFor} id={labelId} className={FIELD_LABEL_CLASS}>
+        {label}
+        {required && (
+          <span aria-hidden="true" className="text-royal">
+            *
           </span>
         )}
       </Label>
+      {children}
+      {error && (
+        <p role="alert" className="text-[13px] font-medium text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-const CREAM_INPUT_CLS =
-  "h-11 bg-white/60 border-gold-dark/30 text-black placeholder:text-black/35 focus-visible:border-gold-dark focus-visible:ring-gold-dark/30 rounded-none text-[15px] px-3.5";
+/** Liste déroulante alimentée par un dictionnaire de libellés. */
+function LabelSelect<T extends string>({
+  id,
+  value,
+  labels,
+  placeholder,
+  onChange,
+  contentClassName,
+}: {
+  id: string;
+  value: T | "";
+  labels: Record<T, string>;
+  placeholder: string;
+  onChange: (value: T | "") => void;
+  contentClassName?: string;
+}) {
+  return (
+    <Select
+      value={value || undefined}
+      onValueChange={(next) => onChange((next ?? "") as T | "")}
+    >
+      <SelectTrigger
+        id={id}
+        className={cn(FIELD_CLASS, !value && "text-ardoise/80")}
+      >
+        <SelectValue placeholder={placeholder}>
+          {(selected: T | null) => (selected ? labels[selected] : placeholder)}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent className={cn(SELECT_CONTENT_CLASS, contentClassName)}>
+        {(Object.keys(labels) as T[]).map((key) => (
+          <SelectItem key={key} value={key} className={SELECT_ITEM_CLASS}>
+            {labels[key]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
-const CREAM_SELECT_TRIGGER_CLS =
-  "h-11 w-full bg-white/60 border-gold-dark/30 text-black focus-visible:border-gold-dark focus-visible:ring-gold-dark/30 rounded-none text-[15px] px-3.5";
-
-/* ========== ÉTAPE 1 ========== */
+/* ========== ÉTAPE 1 : VOTRE BIEN ========== */
 
 const PROPERTY_TYPE_DESCRIPTIONS: Record<PropertyType, string> = {
   studio: "Pièce unique",
@@ -547,23 +639,26 @@ const PROPERTY_TYPE_DESCRIPTIONS: Record<PropertyType, string> = {
   t2: "1 chambre séparée",
   t3: "2 chambres",
   "t4-plus": "3 chambres et plus",
-  maison: "Maison individuelle",
-  villa: "Villa avec extérieur",
+  maison: "De ville ou individuelle",
+  villa: "Avec jardin ou terrasse",
 };
 
 function Step1({ state, errors, update }: StepProps) {
   return (
     <div className="flex flex-col gap-7">
-      <div>
-        <FieldLabel required error={errors.propertyType}>
-          Type de bien
-        </FieldLabel>
+      <Field
+        label="Type de bien"
+        labelId="diag-type-label"
+        required
+        error={errors.propertyType}
+      >
         <RadioGroup
+          aria-labelledby="diag-type-label"
           value={state.propertyType || undefined}
           onValueChange={(value) =>
             update("propertyType", value as PropertyType)
           }
-          className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3"
         >
           {(Object.keys(PROPERTY_TYPE_LABELS) as PropertyType[]).map((type) => (
             <RadioCard
@@ -574,11 +669,15 @@ function Step1({ state, errors, update }: StepProps) {
             />
           ))}
         </RadioGroup>
-      </div>
+      </Field>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <FieldLabel htmlFor="diag-surface" required error={errors.surfaceSqm}>
-          Surface habitable (m²)
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <Field
+          label="Surface habitable (m²)"
+          htmlFor="diag-surface"
+          required
+          error={errors.surfaceSqm}
+        >
           <Input
             id="diag-surface"
             type="number"
@@ -587,213 +686,135 @@ function Step1({ state, errors, update }: StepProps) {
             inputMode="numeric"
             value={state.surfaceSqm}
             onChange={(e) => update("surfaceSqm", e.target.value)}
-            className={CREAM_INPUT_CLS}
+            className={FIELD_CLASS}
             placeholder="Ex. 65"
           />
-        </FieldLabel>
+        </Field>
 
-        <FieldLabel required error={errors.bedrooms}>
-          Nombre de chambres
-          <Select
-            value={state.bedrooms || undefined}
-            onValueChange={(value) =>
-              update("bedrooms", (value ?? "") as BedroomCount)
-            }
-          >
-            <SelectTrigger
-              className={cn(
-                CREAM_SELECT_TRIGGER_CLS,
-                !state.bedrooms && "text-black/40",
-              )}
-            >
-              <SelectValue placeholder="Sélectionner" />
-            </SelectTrigger>
-            <SelectContent className="bg-cream border border-gold-dark/30 text-black rounded-none">
-              {(Object.keys(BEDROOM_LABELS) as BedroomCount[]).map((key) => (
-                <SelectItem
-                  key={key}
-                  value={key}
-                  className="text-black focus:bg-gold-dark/10 focus:text-black"
-                >
-                  {BEDROOM_LABELS[key]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FieldLabel>
+        <Field
+          label="Nombre de chambres"
+          htmlFor="diag-bedrooms"
+          required
+          error={errors.bedrooms}
+        >
+          <LabelSelect<BedroomCount>
+            id="diag-bedrooms"
+            value={state.bedrooms}
+            labels={BEDROOM_LABELS}
+            placeholder="Choisir"
+            onChange={(value) => update("bedrooms", value)}
+          />
+        </Field>
 
-        <FieldLabel required error={errors.bathrooms}>
-          Salles de bain
-          <Select
-            value={state.bathrooms || undefined}
-            onValueChange={(value) =>
-              update("bathrooms", (value ?? "") as BathroomCount)
-            }
-          >
-            <SelectTrigger
-              className={cn(
-                CREAM_SELECT_TRIGGER_CLS,
-                !state.bathrooms && "text-black/40",
-              )}
-            >
-              <SelectValue placeholder="Sélectionner" />
-            </SelectTrigger>
-            <SelectContent className="bg-cream border border-gold-dark/30 text-black rounded-none">
-              {(Object.keys(BATHROOM_LABELS) as BathroomCount[]).map((key) => (
-                <SelectItem
-                  key={key}
-                  value={key}
-                  className="text-black focus:bg-gold-dark/10 focus:text-black"
-                >
-                  {BATHROOM_LABELS[key]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FieldLabel>
+        <Field
+          label="Salles de bain"
+          htmlFor="diag-bathrooms"
+          required
+          error={errors.bathrooms}
+        >
+          <LabelSelect<BathroomCount>
+            id="diag-bathrooms"
+            value={state.bathrooms}
+            labels={BATHROOM_LABELS}
+            placeholder="Choisir"
+            onChange={(value) => update("bathrooms", value)}
+          />
+        </Field>
       </div>
 
-      <FieldLabel required error={errors.guestCapacity}>
-        Capacité d&apos;accueil voyageurs
-        <Select
-          value={state.guestCapacity || undefined}
-          onValueChange={(value) =>
-            update("guestCapacity", (value ?? "") as GuestCapacity)
-          }
-        >
-          <SelectTrigger
-            className={cn(
-              CREAM_SELECT_TRIGGER_CLS,
-              !state.guestCapacity && "text-black/40",
-            )}
-          >
-            <SelectValue placeholder="Nombre de voyageurs" />
-          </SelectTrigger>
-          <SelectContent className="bg-cream border border-gold-dark/30 text-black rounded-none">
-            {(Object.keys(GUEST_CAPACITY_LABELS) as GuestCapacity[]).map(
-              (key) => (
-                <SelectItem
-                  key={key}
-                  value={key}
-                  className="text-black focus:bg-gold-dark/10 focus:text-black"
-                >
-                  {GUEST_CAPACITY_LABELS[key]}
-                </SelectItem>
-              ),
-            )}
-          </SelectContent>
-        </Select>
-      </FieldLabel>
+      <Field
+        label="Nombre de voyageurs accueillis"
+        htmlFor="diag-guests"
+        required
+        error={errors.guestCapacity}
+      >
+        <LabelSelect<GuestCapacity>
+          id="diag-guests"
+          value={state.guestCapacity}
+          labels={GUEST_CAPACITY_LABELS}
+          placeholder="Nombre de voyageurs"
+          onChange={(value) => update("guestCapacity", value)}
+        />
+      </Field>
     </div>
   );
 }
 
-/* ========== ÉTAPE 2 ========== */
+/* ========== ÉTAPE 2 : LOCALISATION ========== */
 
 function Step2({ state, errors, update }: StepProps) {
   return (
     <div className="flex flex-col gap-7">
-      <FieldLabel required error={errors.area}>
-        Quartier
-        <Select
-          value={state.area || undefined}
-          onValueChange={(value) => update("area", (value ?? "") as NiceArea)}
-        >
-          <SelectTrigger
-            className={cn(
-              CREAM_SELECT_TRIGGER_CLS,
-              !state.area && "text-black/40",
-            )}
-          >
-            <SelectValue placeholder="Sélectionner un quartier" />
-          </SelectTrigger>
-          <SelectContent className="bg-cream border border-gold-dark/30 text-black rounded-none max-h-[320px]">
-            {(Object.keys(NICE_AREA_LABELS) as NiceArea[]).map((key) => (
-              <SelectItem
-                key={key}
-                value={key}
-                className="text-black focus:bg-gold-dark/10 focus:text-black"
-              >
-                {NICE_AREA_LABELS[key]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FieldLabel>
+      <Field label="Quartier" htmlFor="diag-area" required error={errors.area}>
+        <LabelSelect<NiceArea>
+          id="diag-area"
+          value={state.area}
+          labels={NICE_AREA_LABELS}
+          placeholder="Choisir un quartier"
+          onChange={(value) => update("area", value)}
+          contentClassName="max-h-[320px]"
+        />
+      </Field>
 
-      <div>
-        <FieldLabel required error={errors.view}>
-          Vue depuis le bien
-        </FieldLabel>
+      <Field
+        label="Vue depuis le bien"
+        labelId="diag-view-label"
+        required
+        error={errors.view}
+      >
         <RadioGroup
+          aria-labelledby="diag-view-label"
           value={state.view || undefined}
           onValueChange={(value) => update("view", value as ViewType)}
-          className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
         >
           {(Object.keys(VIEW_LABELS) as ViewType[]).map((key) => (
             <RadioCard key={key} value={key} label={VIEW_LABELS[key]} />
           ))}
         </RadioGroup>
-      </div>
+      </Field>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <FieldLabel required error={errors.floor}>
-          Étage
-          <Select
-            value={state.floor || undefined}
-            onValueChange={(value) =>
-              update("floor", (value ?? "") as FloorLevel)
-            }
-          >
-            <SelectTrigger
-              className={cn(
-                CREAM_SELECT_TRIGGER_CLS,
-                !state.floor && "text-black/40",
-              )}
-            >
-              <SelectValue placeholder="Sélectionner" />
-            </SelectTrigger>
-            <SelectContent className="bg-cream border border-gold-dark/30 text-black rounded-none">
-              {(Object.keys(FLOOR_LABELS) as FloorLevel[]).map((key) => (
-                <SelectItem
-                  key={key}
-                  value={key}
-                  className="text-black focus:bg-gold-dark/10 focus:text-black"
-                >
-                  {FLOOR_LABELS[key]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FieldLabel>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <Field label="Étage" htmlFor="diag-floor" required error={errors.floor}>
+          <LabelSelect<FloorLevel>
+            id="diag-floor"
+            value={state.floor}
+            labels={FLOOR_LABELS}
+            placeholder="Choisir"
+            onChange={(value) => update("floor", value)}
+          />
+        </Field>
 
-        <div>
-          <FieldLabel required error={errors.elevator}>
-            Ascenseur
-          </FieldLabel>
+        <Field
+          label="Ascenseur"
+          labelId="diag-elevator-label"
+          required
+          error={errors.elevator}
+        >
           <RadioGroup
+            aria-labelledby="diag-elevator-label"
             value={state.elevator || undefined}
             onValueChange={(value) => update("elevator", value as Elevator)}
-            className="mt-3 grid grid-cols-3 gap-2.5"
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
           >
             {(Object.keys(ELEVATOR_LABELS) as Elevator[]).map((key) => (
               <RadioCard key={key} value={key} label={ELEVATOR_LABELS[key]} />
             ))}
           </RadioGroup>
-        </div>
+        </Field>
       </div>
     </div>
   );
 }
 
-/* ========== ÉTAPE 3 ========== */
+/* ========== ÉTAPE 3 : ÉQUIPEMENTS ========== */
 
 const STANDING_DESCRIPTIONS: Record<Standing, string> = {
   standard: "Finition correcte, pas de valorisation particulière",
   bon: "Rénovation récente, équipement soigné",
   haut: "Matériaux de qualité, décoration travaillée",
-  "tres-haut": "Prestations hôtelières, mobilier designer",
-  exceptionnel: "Bien d'exception, pièce rare du marché",
+  "tres-haut": "Prestations haut de gamme, mobilier de designer",
+  exceptionnel: "Bien d'exception, rare sur le marché",
 };
 
 const EQUIPMENTS: Array<{
@@ -804,20 +825,22 @@ const EQUIPMENTS: Array<{
   label: string;
   hint: string;
 }> = [
-  { key: "airConditioning", label: "Climatisation", hint: "Critique l'été" },
-  { key: "balcony", label: "Balcon ou terrasse", hint: "Bonus d'ADR" },
+  { key: "airConditioning", label: "Climatisation", hint: "Très demandée l'été" },
+  { key: "balcony", label: "Balcon ou terrasse", hint: "Relève le prix par nuit" },
   { key: "parking", label: "Parking privé", hint: "Rare à Nice" },
-  { key: "pool", label: "Piscine privée", hint: "Majeur en haute saison" },
+  { key: "pool", label: "Piscine privée", hint: "Pèse lourd en haute saison" },
   { key: "garden", label: "Jardin privatif", hint: "Valorise les villas" },
 ];
 
 function Step3({ state, errors, update }: StepProps) {
   return (
     <div className="flex flex-col gap-8">
-      {/* Switches équipements */}
-      <div>
-        <FieldLabel>Équipements principaux</FieldLabel>
-        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <Field label="Équipements principaux" labelId="diag-equip-label">
+        <div
+          role="group"
+          aria-labelledby="diag-equip-label"
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+        >
           {EQUIPMENTS.map((item) => {
             const id = `diag-equip-${item.key}`;
             return (
@@ -825,43 +848,42 @@ function Step3({ state, errors, update }: StepProps) {
                 key={item.key}
                 htmlFor={id}
                 className={cn(
-                  "flex items-start justify-between gap-4 border px-4 py-3.5 cursor-pointer transition-all",
+                  "flex cursor-pointer items-start justify-between gap-4 rounded-xl border px-4 py-3.5 transition-colors",
                   state[item.key]
-                    ? "border-gold-dark bg-white shadow-[0_6px_20px_-12px_rgba(138,112,48,0.35)]"
-                    : "border-gold-dark/25 bg-white/40 hover:border-gold-dark/55 hover:bg-white/60",
+                    ? "border-royal bg-royal/5"
+                    : "border-input bg-white hover:border-royal/60",
                 )}
               >
-                <div className="flex flex-col gap-0.5 flex-1">
-                  <span className="text-[14px] text-black leading-tight font-medium">
+                <span className="flex flex-1 flex-col gap-0.5">
+                  <span className="text-[15px] leading-tight font-medium text-marine">
                     {item.label}
                   </span>
-                  <span className="text-[12px] text-black/55 leading-snug font-light">
+                  <span className="text-[13.5px] leading-snug text-ardoise">
                     {item.hint}
                   </span>
-                </div>
+                </span>
                 <Switch
                   id={id}
                   checked={state[item.key]}
-                  onCheckedChange={(value) =>
-                    update(item.key, Boolean(value))
-                  }
-                  className="mt-0.5"
+                  onCheckedChange={(value) => update(item.key, Boolean(value))}
                 />
               </label>
             );
           })}
         </div>
-      </div>
+      </Field>
 
-      {/* Standing */}
-      <div>
-        <FieldLabel required error={errors.standing}>
-          Standing général du bien
-        </FieldLabel>
+      <Field
+        label="Standing général du bien"
+        labelId="diag-standing-label"
+        required
+        error={errors.standing}
+      >
         <RadioGroup
+          aria-labelledby="diag-standing-label"
           value={state.standing || undefined}
           onValueChange={(value) => update("standing", value as Standing)}
-          className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5"
+          className="grid grid-cols-1 gap-2.5 md:grid-cols-2"
         >
           {(Object.keys(STANDING_LABELS) as Standing[]).map((key) => (
             <RadioCard
@@ -872,128 +894,138 @@ function Step3({ state, errors, update }: StepProps) {
             />
           ))}
         </RadioGroup>
-      </div>
+      </Field>
 
-      {/* Historique location courte durée */}
-      <div>
-        <FieldLabel required error={errors.currentRental}>
-          Bien déjà loué en courte durée actuellement
-        </FieldLabel>
+      <Field
+        label="Le bien est-il déjà loué en courte durée&nbsp;?"
+        labelId="diag-rental-label"
+        required
+        error={errors.currentRental}
+      >
         <RadioGroup
+          aria-labelledby="diag-rental-label"
           value={state.currentRental || undefined}
           onValueChange={(value) =>
             update("currentRental", value as CurrentRental)
           }
-          className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2.5"
+          className="grid grid-cols-1 gap-2.5 md:grid-cols-3"
         >
-          {(Object.keys(CURRENT_RENTAL_LABELS) as CurrentRental[]).map(
-            (key) => (
-              <RadioCard
-                key={key}
-                value={key}
-                label={CURRENT_RENTAL_LABELS[key]}
-              />
-            ),
-          )}
+          {(Object.keys(CURRENT_RENTAL_LABELS) as CurrentRental[]).map((key) => (
+            <RadioCard
+              key={key}
+              value={key}
+              label={CURRENT_RENTAL_LABELS[key]}
+            />
+          ))}
         </RadioGroup>
-      </div>
+      </Field>
     </div>
   );
 }
 
-/* ========== ÉTAPE 4 ========== */
+/* ========== ÉTAPE 4 : VOS COORDONNÉES ========== */
 
 function Step4({ state, errors, update }: StepProps) {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <FieldLabel htmlFor="diag-firstname" required error={errors.firstName}>
-          Prénom
+    <div className="flex flex-col gap-5">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Field
+          label="Prénom"
+          htmlFor="diag-firstname"
+          required
+          error={errors.firstName}
+        >
           <Input
             id="diag-firstname"
             type="text"
             autoComplete="given-name"
             value={state.firstName}
             onChange={(e) => update("firstName", e.target.value)}
-            className={CREAM_INPUT_CLS}
+            className={FIELD_CLASS}
             placeholder="Votre prénom"
           />
-        </FieldLabel>
+        </Field>
 
-        <FieldLabel htmlFor="diag-lastname" required error={errors.lastName}>
-          Nom
+        <Field
+          label="Nom"
+          htmlFor="diag-lastname"
+          required
+          error={errors.lastName}
+        >
           <Input
             id="diag-lastname"
             type="text"
             autoComplete="family-name"
             value={state.lastName}
             onChange={(e) => update("lastName", e.target.value)}
-            className={CREAM_INPUT_CLS}
+            className={FIELD_CLASS}
             placeholder="Votre nom"
           />
-        </FieldLabel>
+        </Field>
       </div>
 
-      <FieldLabel htmlFor="diag-email" required error={errors.email}>
-        Email
+      <Field label="E-mail" htmlFor="diag-email" required error={errors.email}>
         <Input
           id="diag-email"
           type="email"
           autoComplete="email"
           value={state.email}
           onChange={(e) => update("email", e.target.value)}
-          className={CREAM_INPUT_CLS}
+          className={FIELD_CLASS}
           placeholder="vous@exemple.com"
         />
-      </FieldLabel>
+      </Field>
 
-      <FieldLabel htmlFor="diag-phone" error={errors.phone}>
-        Téléphone (optionnel)
+      <Field
+        label="Téléphone (facultatif)"
+        htmlFor="diag-phone"
+        error={errors.phone}
+      >
         <Input
           id="diag-phone"
           type="tel"
           autoComplete="tel"
           value={state.phone}
           onChange={(e) => update("phone", e.target.value)}
-          className={CREAM_INPUT_CLS}
-          placeholder="+33 6 XX XX XX XX"
+          className={FIELD_CLASS}
+          placeholder="06 12 34 56 78"
         />
-      </FieldLabel>
+      </Field>
 
-      <div className="mt-2 flex items-start gap-3">
-        <Checkbox
-          id="diag-rgpd"
-          checked={state.rgpd}
-          onCheckedChange={(checked) => update("rgpd", checked === true)}
-          className="mt-0.5 h-[18px] w-[18px] shrink-0 rounded-none border-gold-dark/50 data-checked:border-gold-dark data-checked:bg-gold-dark data-checked:text-cream"
-        />
-        <Label
-          htmlFor="diag-rgpd"
-          className="text-[12.5px] leading-[1.65] text-black/75 font-light cursor-pointer"
-        >
-          J&apos;accepte que H&amp;L Conciergerie traite mes données pour me
-          fournir une estimation personnalisée et me recontacter dans le cadre
-          de ma demande.{" "}
-          <a
-            href="/confidentialite"
-            className="text-gold-dark underline underline-offset-2 hover:text-gold-dark/80"
+      <div className="flex flex-col gap-1.5 pt-1">
+        <div className="flex items-start gap-3">
+          <Checkbox
+            id="diag-rgpd"
+            checked={state.rgpd}
+            onCheckedChange={(checked) => update("rgpd", checked === true)}
+            className={CHECKBOX_CLASS}
+          />
+          <Label
+            htmlFor="diag-rgpd"
+            className="block cursor-pointer text-sm leading-[1.6] font-normal text-ardoise"
           >
-            Voir la politique de confidentialité
-          </a>
-          .
-        </Label>
+            J&apos;accepte que {SITE.name} traite mes données pour me fournir
+            une estimation et me recontacter dans le cadre de ma demande.{" "}
+            <a
+              href="/confidentialite"
+              className="text-royal underline underline-offset-2 hover:text-marine"
+            >
+              Voir la politique de confidentialité
+            </a>
+            .
+          </Label>
+        </div>
+        {errors.rgpd && (
+          <p role="alert" className="text-[13px] font-medium text-destructive">
+            {errors.rgpd}
+          </p>
+        )}
       </div>
-      {errors.rgpd && (
-        <p className="text-[12px] text-red-700 font-medium -mt-3">
-          {errors.rgpd}
-        </p>
-      )}
 
-      <div className="mt-2 flex items-start gap-2.5 text-[12px] text-black/55 leading-relaxed italic font-light">
-        <Sparkles size={13} strokeWidth={1.5} className="mt-0.5 text-gold-dark shrink-0" />
-        Nos équipes préparent votre estimation en moins de 15 secondes à partir
-        des caractéristiques que vous venez de renseigner.
-      </div>
+      <p className="text-sm text-ardoise">
+        Votre estimation s&apos;affiche en quelques secondes, à partir des
+        caractéristiques que vous venez de renseigner.
+      </p>
     </div>
   );
 }

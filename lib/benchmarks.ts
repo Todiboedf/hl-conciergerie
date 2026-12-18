@@ -48,4 +48,4 @@ export const MARKET_STATS: MarketStat[] = [
  * Note de bas de section sur les sources (utilisée par MarketStats).
  */
 export const BENCHMARKS_SOURCE_NOTE =
-  "Sources : Airbtics (novembre 2024 à octobre 2025), Welkeys, AirDNA Global Index.";
+  "Sources\u00A0: Airbtics (novembre 2024 à octobre 2025), Welkeys, AirDNA Global Index.";

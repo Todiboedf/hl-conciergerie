@@ -10,6 +10,9 @@ import {
 } from "@/lib/types/diagnostic";
 import { PACKS } from "@/lib/packs";
 import { getClientIp, isAllowedOrigin, isRateLimited } from "@/lib/rateLimit";
+import { SITE, SITE_URL } from "@/lib/site";
+
+const SEND_ERROR = `Impossible d'envoyer l'estimation par e-mail. Merci de nous écrire directement à ${SITE.email}.`;
 
 /**
  * Route POST /api/diagnostic/email
@@ -113,97 +116,97 @@ function renderHtml(
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>Votre estimation H&amp;L Conciergerie</title>
+    <title>Votre estimation Cap Rivage</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#F5F2EA;color:#0A0A0A;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F5F2EA;padding:40px 16px;">
+  <body style="margin:0;padding:0;background-color:#FAF5EF;color:#0B1E46;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FAF5EF;padding:40px 16px;">
       <tr>
         <td align="center">
-          <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background-color:#FFFFFF;border:1px solid rgba(138,112,48,0.2);">
+          <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background-color:#FFFFFF;border:1px solid #E6DCCB;">
             <tr>
-              <td style="padding:36px 40px 24px 40px;border-bottom:1px solid rgba(138,112,48,0.2);">
-                <p style="margin:0;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#8A7030;">H&amp;L Conciergerie · Votre estimation</p>
-                <h1 style="margin:14px 0 0 0;font-family:Georgia,serif;font-weight:400;font-size:30px;color:#0A0A0A;">Bonjour ${escapeHtml(input.firstName)},</h1>
-                <p style="margin:12px 0 0 0;font-size:14px;line-height:1.7;color:#555;">Voici le récapitulatif de l&rsquo;estimation de rentabilité locative que vous venez d&rsquo;obtenir sur hl-conciergerie.com. Estimation indicative basée sur les données Airbtics 2025 et les caractéristiques déclarées de votre bien.</p>
+              <td style="padding:36px 40px 24px 40px;border-bottom:1px solid #E6DCCB;">
+                <p style="margin:0;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#00359B;">Cap Rivage · Votre estimation</p>
+                <h1 style="margin:14px 0 0 0;font-family:Montserrat,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700;font-size:30px;color:#0B1E46;">Bonjour ${escapeHtml(input.firstName)},</h1>
+                <p style="margin:12px 0 0 0;font-size:14px;line-height:1.7;color:#3A4868;">Voici le récapitulatif de l&rsquo;estimation de rentabilité locative que vous venez d&rsquo;obtenir sur ${SITE.domain}. Estimation indicative basée sur les données Airbtics 2025 et les caractéristiques déclarées de votre bien.</p>
               </td>
             </tr>
             <tr>
               <td style="padding:32px 40px 8px 40px;">
-                <p style="margin:0 0 6px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8A7030;">Revenu mensuel central estimé</p>
-                <p style="margin:0;font-family:Georgia,serif;font-size:44px;color:#C9A84C;letter-spacing:-0.02em;">${fmtEur(result.revenuMensuelEstime.central)}</p>
-                <p style="margin:8px 0 0 0;font-size:13px;color:#555;">Fourchette indicative : ${fmtEur(result.revenuMensuelEstime.min)} à ${fmtEur(result.revenuMensuelEstime.max)} brut mensuel</p>
+                <p style="margin:0 0 6px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#00359B;">Revenu mensuel central estimé</p>
+                <p style="margin:0;font-family:Montserrat,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700;font-size:44px;color:#00359B;letter-spacing:-0.02em;">${fmtEur(result.revenuMensuelEstime.central)}</p>
+                <p style="margin:8px 0 0 0;font-size:13px;color:#3A4868;">Fourchette indicative : ${fmtEur(result.revenuMensuelEstime.min)} à ${fmtEur(result.revenuMensuelEstime.max)} brut mensuel</p>
               </td>
             </tr>
             <tr>
               <td style="padding:12px 40px 20px 40px;">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                   <tr>
-                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8A7030;width:50%;">Taux d'occupation estimé</td>
-                    <td style="padding:8px 0;font-size:14px;color:#0A0A0A;">${result.tauxOccupationEstime} %</td>
+                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#00359B;width:50%;">Taux d'occupation estimé</td>
+                    <td style="padding:8px 0;font-size:14px;color:#0B1E46;">${result.tauxOccupationEstime} %</td>
                   </tr>
                   <tr>
-                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8A7030;">ADR moyen estimé</td>
-                    <td style="padding:8px 0;font-size:14px;color:#0A0A0A;">${fmtEur(result.adrEstime)} par nuit</td>
+                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#00359B;">Prix moyen par nuit</td>
+                    <td style="padding:8px 0;font-size:14px;color:#0B1E46;">${fmtEur(result.adrEstime)} par nuit</td>
                   </tr>
                   <tr>
-                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8A7030;">Revenu annuel brut</td>
-                    <td style="padding:8px 0;font-size:14px;color:#0A0A0A;">${fmtEur(result.revenuAnnuelEstime.central)}</td>
+                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#00359B;">Revenu annuel brut</td>
+                    <td style="padding:8px 0;font-size:14px;color:#0B1E46;">${fmtEur(result.revenuAnnuelEstime.central)}</td>
                   </tr>
                   <tr>
-                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8A7030;">Revenu net propriétaire</td>
-                    <td style="padding:8px 0;font-size:14px;color:#0A0A0A;">${fmtEur(result.revenuNetProprietaire.central)} après commission ${result.commissionHL} %</td>
+                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#00359B;">Revenu net propriétaire</td>
+                    <td style="padding:8px 0;font-size:14px;color:#0B1E46;">${fmtEur(result.revenuNetProprietaire.central)} après commission ${result.commissionHL} %</td>
                   </tr>
                 </table>
               </td>
             </tr>
             <tr>
               <td style="padding:0 40px;">
-                <div style="height:1px;background:linear-gradient(to right,rgba(138,112,48,0.35),transparent);"></div>
+                <div style="height:1px;background:#E6DCCB;"></div>
               </td>
             </tr>
             <tr>
               <td style="padding:24px 40px;">
-                <p style="margin:0 0 8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8A7030;">Pourquoi cette estimation</p>
-                <p style="margin:0;font-size:14px;line-height:1.7;color:#2A2A2A;">${escapeHtml(result.justification)}</p>
+                <p style="margin:0 0 8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#00359B;">Pourquoi cette estimation</p>
+                <p style="margin:0;font-size:14px;line-height:1.7;color:#3A4868;">${escapeHtml(result.justification)}</p>
               </td>
             </tr>
             <tr>
               <td style="padding:8px 40px 24px 40px;">
-                <p style="margin:0 0 10px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8A7030;">Les atouts de votre bien</p>
-                <ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:#2A2A2A;">
+                <p style="margin:0 0 10px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#00359B;">Les atouts de votre bien</p>
+                <ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:#3A4868;">
                   ${result.pointsForts.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}
                 </ul>
               </td>
             </tr>
             <tr>
               <td style="padding:8px 40px 24px 40px;">
-                <p style="margin:0 0 10px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8A7030;">Comment aller plus loin</p>
-                <ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:#2A2A2A;">
+                <p style="margin:0 0 10px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#00359B;">Comment aller plus loin</p>
+                <ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:#3A4868;">
                   ${result.optimisationsPossibles.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}
                 </ul>
               </td>
             </tr>
             <tr>
-              <td style="padding:24px 40px;background-color:#0A0A0A;color:#F8F6F0;">
-                <p style="margin:0 0 6px 0;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#C9A84C;">Notre recommandation</p>
-                <p style="margin:0 0 8px 0;font-family:Georgia,serif;font-size:26px;color:#F8F6F0;">Pack ${escapeHtml(packName)}</p>
-                <p style="margin:0 0 14px 0;font-size:13px;color:#A8A8A8;">Commission ${result.commissionHL} % sur le revenu généré.</p>
-                <p style="margin:0;font-size:14px;line-height:1.7;color:#F8F6F0;">${escapeHtml(result.raisonPackRecommande)}</p>
+              <td style="padding:24px 40px;background-color:#00359B;color:#FFFFFF;">
+                <p style="margin:0 0 6px 0;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#9FDDFF;">Notre recommandation</p>
+                <p style="margin:0 0 8px 0;font-family:Montserrat,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700;font-size:26px;color:#FFFFFF;">Formule ${escapeHtml(packName)}</p>
+                <p style="margin:0 0 14px 0;font-size:13px;color:#DCE8FF;">Commission de ${result.commissionHL} % sur les revenus du bien.</p>
+                <p style="margin:0;font-size:14px;line-height:1.7;color:#DCE8FF;">${escapeHtml(result.raisonPackRecommande)}</p>
               </td>
             </tr>
             <tr>
               <td style="padding:24px 40px 32px 40px;">
-                <p style="margin:0 0 16px 0;font-size:14px;line-height:1.7;color:#2A2A2A;">Souhaitez-vous en discuter avec l&rsquo;un de nos associés&nbsp;? Nous programmons volontiers un rendez-vous pour analyser votre bien en détail et affiner cette estimation.</p>
-                <a href="https://hl-conciergerie.com/contact" style="display:inline-block;background-color:#C9A84C;color:#0A0A0A;padding:14px 26px;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;text-decoration:none;font-weight:500;">Prendre rendez-vous</a>
+                <p style="margin:0 0 16px 0;font-size:14px;line-height:1.7;color:#3A4868;">Souhaitez-vous en discuter avec l&rsquo;un des fondateurs&nbsp;? Nous programmons volontiers un rendez-vous pour analyser votre bien en détail et affiner cette estimation.</p>
+                <a href="${SITE_URL}/contact" style="display:inline-block;background-color:#FD674C;color:#0B1E46;padding:14px 26px;border-radius:999px;font-size:15px;text-decoration:none;font-weight:700;">Prendre rendez-vous</a>
               </td>
             </tr>
             <tr>
-              <td style="padding:20px 40px 28px 40px;border-top:1px solid rgba(138,112,48,0.2);">
+              <td style="padding:20px 40px 28px 40px;border-top:1px solid #E6DCCB;">
                 <p style="margin:0;font-size:11px;line-height:1.7;color:#888;">Cette estimation est indicative et non contractuelle. Bien analysé&nbsp;: ${escapeHtml(PROPERTY_TYPE_LABELS[input.propertyType])} de ${input.surfaceSqm} m² à ${escapeHtml(NICE_AREA_LABELS[input.area])}, standing ${escapeHtml(STANDING_LABELS[input.standing].toLowerCase())}. Le revenu réel dépend de nombreux facteurs (qualité de la gestion, photos, prix, saisonnalité effective).</p>
               </td>
             </tr>
           </table>
-          <p style="margin:20px 0 0 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8A7030;">H&amp;L Conciergerie · HL GROUP SAS · Nice</p>
+          <p style="margin:20px 0 0 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#00359B;">Cap Rivage · Conciergerie · Nice</p>
         </td>
       </tr>
     </table>
@@ -218,15 +221,15 @@ function renderText(
   return [
     `Bonjour ${input.firstName},`,
     "",
-    "Voici le récapitulatif de votre estimation H&L Conciergerie :",
+    "Voici le récapitulatif de votre estimation Cap Rivage :",
     "",
     `Revenu mensuel central estimé : ${fmtEur(result.revenuMensuelEstime.central)}`,
     `Fourchette : ${fmtEur(result.revenuMensuelEstime.min)} à ${fmtEur(result.revenuMensuelEstime.max)}`,
     `Taux d'occupation estimé      : ${result.tauxOccupationEstime} %`,
-    `ADR moyen estimé              : ${fmtEur(result.adrEstime)} par nuit`,
+    `Prix moyen par nuit           : ${fmtEur(result.adrEstime)}`,
     `Revenu annuel brut            : ${fmtEur(result.revenuAnnuelEstime.central)}`,
     `Revenu net propriétaire       : ${fmtEur(result.revenuNetProprietaire.central)} (commission ${result.commissionHL} %)`,
-    `Pack recommandé               : ${result.packRecommande}`,
+    `Formule recommandée           : ${result.packRecommande}`,
     "",
     "Justification",
     "-------------",
@@ -234,9 +237,9 @@ function renderText(
     "",
     "Bien analysé : " + PROPERTY_TYPE_LABELS[input.propertyType] + " à " + NICE_AREA_LABELS[input.area],
     "",
-    "Souhaitez-vous en discuter ? Répondez à ce mail ou prenez rendez-vous via hl-conciergerie.com/contact.",
+    `Souhaitez-vous en discuter ? Répondez à ce mail ou prenez rendez-vous via ${SITE.domain}/contact.`,
     "",
-    "H&L Conciergerie · HL GROUP SAS · Nice",
+    "Cap Rivage · Conciergerie · Nice",
   ].join("\n");
 }
 
@@ -284,26 +287,32 @@ export async function POST(request: Request) {
   const { input, result } = parsed.data;
 
   const apiKey = process.env.RESEND_API_KEY;
-  const fromEmail =
-    process.env.RESEND_FROM_EMAIL ?? "contact@hl-conciergerie.com";
-  const teamEmail = process.env.RESEND_TO_EMAIL ?? "contact@hl-conciergerie.com";
+  const fromEmail = process.env.RESEND_FROM_EMAIL ?? SITE.email;
+  const teamEmail = process.env.RESEND_TO_EMAIL ?? SITE.email;
 
+  // Même règle que pour /api/contact : succès simulé en local seulement.
   if (!apiKey) {
     if (process.env.NODE_ENV !== "production") {
       console.warn(
-        "[api/diagnostic/email] RESEND_API_KEY manquante — dev fallback, email non envoyé.",
+        "[api/diagnostic/email] RESEND_API_KEY manquante : succès simulé, e-mail non envoyé.",
         { email: input.email },
       );
+      return NextResponse.json({ success: true, dev: true });
     }
-    return NextResponse.json({ success: true, dev: true });
+    return NextResponse.json(
+      {
+        error: `L'envoi par e-mail n'est pas encore actif. Votre estimation reste affichée sur cette page ; pour en parler, écrivez-nous à ${SITE.email}.`,
+      },
+      { status: 503 },
+    );
   }
 
   try {
     const resend = new Resend(apiKey);
-    const subject = `Votre estimation H&L Conciergerie · ${fmtEur(result.revenuMensuelEstime.central)} par mois`;
+    const subject = `Votre estimation Cap Rivage · ${fmtEur(result.revenuMensuelEstime.central)} par mois`;
 
     const sendResult = await resend.emails.send({
-      from: `H&L Conciergerie <${fromEmail}>`,
+      from: `Cap Rivage <${fromEmail}>`,
       to: [input.email],
       bcc: [teamEmail],
       replyTo: teamEmail,
@@ -318,8 +327,7 @@ export async function POST(request: Request) {
       }
       return NextResponse.json(
         {
-          error:
-            "Impossible d'envoyer l'estimation par email. Merci de nous écrire directement à contact@hl-conciergerie.com.",
+          error: SEND_ERROR,
         },
         { status: 500 },
       );
@@ -332,8 +340,7 @@ export async function POST(request: Request) {
     }
     return NextResponse.json(
       {
-        error:
-          "Impossible d'envoyer l'estimation par email. Merci de nous écrire directement à contact@hl-conciergerie.com.",
+        error: SEND_ERROR,
       },
       { status: 500 },
     );
