@@ -1,3 +1,5 @@
+> **Document historique.** Il décrit l'ancienne identité « H&L Conciergerie » (noir et or), remplacée par Cap Rivage en décembre 2026. Ne plus le suivre : la référence est `CLAUDE.md` à la racine.
+
 # Passe de polish globale H&L Conciergerie
 
 Sessions 1, 2, 3 validées. On fait une PASSE DE POLISH GLOBALE pour corriger les bugs visuels, harmoniser la landing au niveau qualitatif de /services et /a-propos, ET réécrire /a-propos avec les vrais fondateurs Guillaume Haas et Henry Lieater.
