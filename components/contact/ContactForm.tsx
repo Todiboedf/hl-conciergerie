@@ -14,11 +14,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { Panel } from "@/components/ui/Panel";
 import { PremiumButton } from "@/components/ui/PremiumButton";
+import {
+  CHECKBOX_CLASS,
+  FIELD_CLASS,
+  FIELD_LABEL_CLASS,
+  SELECT_CONTENT_CLASS,
+  SELECT_ITEM_CLASS,
+  TEXTAREA_CLASS,
+} from "@/lib/fieldStyles";
+import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type PropertyType = "" | "appartement" | "maison" | "villa";
+
+const PROPERTY_TYPE_OPTIONS: { value: Exclude<PropertyType, "">; label: string }[] =
+  [
+    { value: "appartement", label: "Appartement" },
+    { value: "maison", label: "Maison" },
+    { value: "villa", label: "Villa" },
+  ];
 
 interface FormState {
   firstName: string;
@@ -44,10 +60,7 @@ const INITIAL_STATE: FormState = {
 
 type Status = "idle" | "loading" | "success" | "error";
 
-/**
- * Champ de formulaire réutilisable avec label on-brand H&L
- * (eyebrow uppercase tracking large au-dessus de l'input).
- */
+/** Champ de formulaire : libellé au-dessus, astérisque si requis. */
 function Field({
   label,
   htmlFor,
@@ -62,13 +75,14 @@ function Field({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
-      <Label
-        htmlFor={htmlFor}
-        className="text-[10px] uppercase tracking-[0.22em] text-gold-dark font-medium"
-      >
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <Label htmlFor={htmlFor} className={FIELD_LABEL_CLASS}>
         {label}
-        {required && <span className="text-gold-dark/70 ml-0.5">*</span>}
+        {required && (
+          <span aria-hidden="true" className="text-royal">
+            *
+          </span>
+        )}
       </Label>
       {children}
     </div>
@@ -76,19 +90,18 @@ function Field({
 }
 
 /**
- * Formulaire de contact H&L. Gère l'état local, la validation
- * minimale côté client, l'appel API /api/contact et les toasts
- * de feedback. Carte glassmorphism cream pour rester cohérent
- * avec la direction artistique sur fond cream.
+ * Formulaire de contact. Gère l'état local, la validation minimale
+ * côté client, l'appel à /api/contact et les messages de retour.
  */
 export function ContactForm() {
   const [state, setState] = useState<FormState>(INITIAL_STATE);
   const [status, setStatus] = useState<Status>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    // Validations de politesse côté client (le serveur valide à nouveau)
+    // Vérifications de courtoisie côté client (le serveur valide à nouveau).
     if (
       !state.firstName.trim() ||
       !state.lastName.trim() ||
@@ -108,6 +121,7 @@ export function ContactForm() {
     }
 
     setStatus("loading");
+    setErrorMessage("");
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -121,8 +135,9 @@ export function ContactForm() {
       };
 
       if (!response.ok || !data.success) {
+        // Le message reste dans le formulaire : rien n'est perdu.
         setStatus("error");
-        toast.error(
+        setErrorMessage(
           data.error ??
             "Une erreur est survenue lors de l'envoi. Merci de réessayer.",
         );
@@ -136,8 +151,8 @@ export function ContactForm() {
       setState(INITIAL_STATE);
     } catch {
       setStatus("error");
-      toast.error(
-        "Impossible d'envoyer votre message. Merci de réessayer ou de nous écrire directement à contact@hl-conciergerie.com.",
+      setErrorMessage(
+        "Impossible d'envoyer votre message pour le moment. Merci de réessayer.",
       );
     }
   }
@@ -146,13 +161,9 @@ export function ContactForm() {
   const isSuccess = status === "success";
 
   return (
-    <GlassCard
-      variant="cream"
-      className="p-8 md:p-10 lg:p-12"
-    >
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
-        {/* Ligne 1 : prénom + nom */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+    <Panel className="p-6 sm:p-8 lg:p-10">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field label="Prénom" htmlFor="contact-firstname" required>
             <Input
               id="contact-firstname"
@@ -164,7 +175,7 @@ export function ContactForm() {
                 setState((s) => ({ ...s, firstName: e.target.value }))
               }
               disabled={isLoading}
-              className="h-12 bg-white/50 border-gold-dark/30 text-black placeholder:text-black/35 focus-visible:border-gold-dark focus-visible:ring-gold-dark/30 rounded-none text-[15px]"
+              className={FIELD_CLASS}
               placeholder="Votre prénom"
             />
           </Field>
@@ -180,32 +191,28 @@ export function ContactForm() {
                 setState((s) => ({ ...s, lastName: e.target.value }))
               }
               disabled={isLoading}
-              className="h-12 bg-white/50 border-gold-dark/30 text-black placeholder:text-black/35 focus-visible:border-gold-dark focus-visible:ring-gold-dark/30 rounded-none text-[15px]"
+              className={FIELD_CLASS}
               placeholder="Votre nom"
             />
           </Field>
         </div>
 
-        {/* Ligne 2 : email */}
-        <Field label="Email" htmlFor="contact-email" required>
+        <Field label="E-mail" htmlFor="contact-email" required>
           <Input
             id="contact-email"
             type="email"
             autoComplete="email"
             required
             value={state.email}
-            onChange={(e) =>
-              setState((s) => ({ ...s, email: e.target.value }))
-            }
+            onChange={(e) => setState((s) => ({ ...s, email: e.target.value }))}
             disabled={isLoading}
-            className="h-12 bg-white/50 border-gold-dark/30 text-black placeholder:text-black/35 focus-visible:border-gold-dark focus-visible:ring-gold-dark/30 rounded-none text-[15px]"
+            className={FIELD_CLASS}
             placeholder="vous@exemple.com"
           />
         </Field>
 
-        {/* Ligne 3 : téléphone + type bien */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <Field label="Téléphone (optionnel)" htmlFor="contact-phone">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <Field label="Téléphone (facultatif)" htmlFor="contact-phone">
             <Input
               id="contact-phone"
               type="tel"
@@ -215,12 +222,12 @@ export function ContactForm() {
                 setState((s) => ({ ...s, phone: e.target.value }))
               }
               disabled={isLoading}
-              className="h-12 bg-white/50 border-gold-dark/30 text-black placeholder:text-black/35 focus-visible:border-gold-dark focus-visible:ring-gold-dark/30 rounded-none text-[15px]"
-              placeholder="+33 6 XX XX XX XX"
+              className={FIELD_CLASS}
+              placeholder="06 12 34 56 78"
             />
           </Field>
 
-          <Field label="Type de bien" required>
+          <Field label="Type de bien" htmlFor="contact-type" required>
             <Select
               value={state.propertyType}
               onValueChange={(value) =>
@@ -232,39 +239,36 @@ export function ContactForm() {
               disabled={isLoading}
             >
               <SelectTrigger
+                id="contact-type"
                 className={cn(
-                  "h-12 w-full bg-white/50 border-gold-dark/30 text-black focus-visible:border-gold-dark focus-visible:ring-gold-dark/30 rounded-none text-[15px] px-3.5",
-                  !state.propertyType && "text-black/40",
+                  FIELD_CLASS,
+                  !state.propertyType && "text-ardoise/80",
                 )}
               >
-                <SelectValue placeholder="Sélectionner un type" />
+                <SelectValue placeholder="Choisir un type">
+                  {(value: PropertyType | null) =>
+                    PROPERTY_TYPE_OPTIONS.find(
+                      (option) => option.value === value,
+                    )?.label ?? "Choisir un type"
+                  }
+                </SelectValue>
               </SelectTrigger>
-              <SelectContent className="bg-cream border border-gold-dark/30 text-black rounded-none">
-                <SelectItem
-                  value="appartement"
-                  className="text-black focus:bg-gold-dark/10 focus:text-black"
-                >
-                  Appartement
-                </SelectItem>
-                <SelectItem
-                  value="maison"
-                  className="text-black focus:bg-gold-dark/10 focus:text-black"
-                >
-                  Maison
-                </SelectItem>
-                <SelectItem
-                  value="villa"
-                  className="text-black focus:bg-gold-dark/10 focus:text-black"
-                >
-                  Villa
-                </SelectItem>
+              <SelectContent className={SELECT_CONTENT_CLASS}>
+                {PROPERTY_TYPE_OPTIONS.map((option) => (
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                    className={SELECT_ITEM_CLASS}
+                  >
+                    {option.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </Field>
         </div>
 
-        {/* Ligne 4 : localisation */}
-        <Field label="Localisation du bien" htmlFor="contact-location" required>
+        <Field label="Quartier ou adresse du bien" htmlFor="contact-location" required>
           <Input
             id="contact-location"
             type="text"
@@ -274,12 +278,11 @@ export function ContactForm() {
               setState((s) => ({ ...s, location: e.target.value }))
             }
             disabled={isLoading}
-            className="h-12 bg-white/50 border-gold-dark/30 text-black placeholder:text-black/35 focus-visible:border-gold-dark focus-visible:ring-gold-dark/30 rounded-none text-[15px]"
-            placeholder="Carré d'Or Nice, Saint-Laurent-du-Var / Cap 3000, Villefranche-sur-Mer..."
+            className={FIELD_CLASS}
+            placeholder="Carré d'Or, Vieux-Nice, Libération..."
           />
         </Field>
 
-        {/* Ligne 5 : message */}
         <Field label="Votre message" htmlFor="contact-message" required>
           <Textarea
             id="contact-message"
@@ -290,13 +293,12 @@ export function ContactForm() {
               setState((s) => ({ ...s, message: e.target.value }))
             }
             disabled={isLoading}
-            className="min-h-[140px] bg-white/50 border-gold-dark/30 text-black placeholder:text-black/35 focus-visible:border-gold-dark focus-visible:ring-gold-dark/30 rounded-none text-[15px] px-3.5 py-3 resize-y"
-            placeholder="Parlez-nous de votre bien, de vos objectifs locatifs, du contexte. Nous répondons personnellement à chaque message."
+            className={TEXTAREA_CLASS}
+            placeholder="Parlez-nous de votre bien et de ce que vous attendez de sa mise en location."
           />
         </Field>
 
-        {/* RGPD */}
-        <div className="flex items-start gap-3 pt-2">
+        <div className="flex items-start gap-3 pt-1">
           <Checkbox
             id="contact-rgpd"
             checked={state.rgpd}
@@ -304,28 +306,26 @@ export function ContactForm() {
               setState((s) => ({ ...s, rgpd: checked === true }))
             }
             disabled={isLoading}
-            className="mt-0.5 h-[18px] w-[18px] shrink-0 rounded-none border-gold-dark/50 data-checked:border-gold-dark data-checked:bg-gold-dark data-checked:text-cream"
+            className={CHECKBOX_CLASS}
           />
           <Label
             htmlFor="contact-rgpd"
-            className="text-[12.5px] leading-[1.6] text-black/70 font-light cursor-pointer"
+            className="block cursor-pointer text-sm leading-[1.6] font-normal text-ardoise"
           >
             J&apos;ai pris connaissance de la{" "}
             <a
               href="/confidentialite"
-              className="text-gold-dark underline underline-offset-2 hover:text-gold-dark/80"
+              className="text-royal underline underline-offset-2 hover:text-marine"
             >
               politique de confidentialité
             </a>{" "}
-            de H&amp;L Conciergerie et j&apos;accepte que mes données soient
-            utilisées pour me recontacter dans le cadre de ma demande.
+            de {SITE.name}{" "}et j&apos;accepte que mes données soient utilisées
+            pour me recontacter dans le cadre de ma demande.
           </Label>
         </div>
 
-        {/* Submit */}
-        <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-4">
+        <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">
           <PremiumButton
-            variant="primary"
             size="lg"
             type="submit"
             disabled={isLoading || isSuccess}
@@ -333,26 +333,48 @@ export function ContactForm() {
           >
             {isLoading ? (
               <>
-                <Loader2 size={14} strokeWidth={1.8} className="animate-spin" />
+                <Loader2
+                  aria-hidden="true"
+                  size={18}
+                  strokeWidth={2}
+                  className="animate-spin"
+                />
                 Envoi en cours
               </>
             ) : isSuccess ? (
               <>
-                <CheckCircle2 size={14} strokeWidth={1.8} />
+                <CheckCircle2 aria-hidden="true" size={18} strokeWidth={2} />
                 Message envoyé
               </>
             ) : (
               <>
-                <Send size={14} strokeWidth={1.8} />
+                <Send aria-hidden="true" size={18} strokeWidth={2} />
                 Envoyer ma demande
               </>
             )}
           </PremiumButton>
-          <p className="text-[11.5px] text-black/55 italic leading-relaxed">
-            Réponse personnelle sous 24 heures, en toute confidentialité.
+          <p className="text-sm text-ardoise">
+            Réponse personnelle sous 24 heures.
           </p>
         </div>
+
+        {status === "error" && errorMessage && (
+          <div
+            role="alert"
+            className="flex flex-col gap-2 rounded-xl border border-corail/50 bg-corail/10 px-4 py-3.5 text-[15px] leading-[1.55] text-marine"
+          >
+            <p>{errorMessage}</p>
+            <p>
+              <a
+                href={`mailto:${SITE.email}`}
+                className="font-semibold text-royal underline underline-offset-2 hover:text-marine"
+              >
+                Écrire à {SITE.email}
+              </a>
+            </p>
+          </div>
+        )}
       </form>
-    </GlassCard>
+    </Panel>
   );
 }

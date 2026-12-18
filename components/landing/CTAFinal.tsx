@@ -1,172 +1,102 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { ShieldCheck, Lock, Sparkles } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { useId } from "react";
 import { PremiumButton } from "@/components/ui/PremiumButton";
-import { GoldDivider } from "@/components/ui/GoldDivider";
-import { HLLogo } from "@/components/ui/HLLogo";
-import { fadeUp, staggerContainer, viewInProps } from "@/lib/motion";
+import { Wave } from "@/components/ui/Wave";
 
-interface ReassuranceItem {
-  icon: LucideIcon;
-  label: string;
+const CAP_PATH =
+  "M10.7,99 C34,84 58,68 78,53 C81,50 84,48 88,47.2 L150,39.2 C154,38.7 156.5,39.8 158,42.5 L167.5,56 C169,58.3 171,59.6 173.5,60.4 C194,67 213,78 230,91.3 C196,77 158,69.5 120,69.7 C82,70 44,81 10.7,99 Z";
+
+interface CTAFinalProps {
+  /** Couleur de la section qui précède, pour la vague du haut. */
+  previous?: "creme" | "sable";
+  title?: string;
+  text?: string;
 }
 
-const REASSURANCES: ReassuranceItem[] = [
-  { icon: ShieldCheck, label: "Conformité Nice 2026" },
-  { icon: Lock, label: "Données confidentielles" },
-  { icon: Sparkles, label: "Zéro engagement" },
-];
-
 /**
- * Section 10 : CTAFinal
- * Dernière section de la landing. Fond noir profond, glow orbs majeurs,
- * grain overlay. Logo H&L discret au centre, grand titre, deux CTAs
- * (diagnostic + contact), réassurance finale.
+ * Appel final avant le pied de page : le cap et le soleil du logo se
+ * posent sur la mer, qui devient le fond marine du pied de page.
  */
-export function CTAFinal() {
+export function CTAFinal({
+  previous = "sable",
+  title = "Prêt à nous confier votre bien\u00A0?",
+  text = "Investissement locatif ou résidence secondaire\u00A0: commencez par une estimation, puis parlons de votre bien.",
+}: CTAFinalProps) {
+  const maskId = useId();
+
   return (
-    <section
-      id="cta-final"
-      className="relative isolate overflow-hidden bg-black grain-overlay"
-      style={{
-        background:
-          "radial-gradient(ellipse at center, #151515 0%, #0A0A0A 75%)",
-      }}
-    >
-      {/* Glow orbs majeurs */}
-      <div
-        aria-hidden="true"
-        className="absolute -top-32 -left-32 h-[720px] w-[720px] rounded-full pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(201,168,76,0.25) 0%, transparent 65%)",
-          filter: "blur(70px)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute -bottom-32 -right-32 h-[720px] w-[720px] rounded-full pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(201,168,76,0.22) 0%, transparent 65%)",
-          filter: "blur(70px)",
-        }}
-      />
+    <section className="sur-bleu relative overflow-hidden bg-royal text-white">
+      <Wave position="top" fill={previous} />
 
-      {/* Pattern points dorés en fond */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 opacity-[0.05] pointer-events-none"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle, #C9A84C 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-
-      <motion.div
-        {...viewInProps}
-        variants={staggerContainer}
-        className="container-hl relative z-10 py-28 md:py-40 lg:py-44 text-center"
-      >
-        {/* Logo discret en haut */}
-        <motion.div variants={fadeUp} className="flex justify-center">
-          <HLLogo variant="gold" size={130} />
-        </motion.div>
-
-        <motion.span
-          variants={fadeUp}
-          className="eyebrow block mt-10"
-        >
-          Prêt à commencer
-        </motion.span>
-
-        <motion.div variants={fadeUp} className="mt-6">
-          <GoldDivider width="md" />
-        </motion.div>
-
-        <motion.h2
-          variants={fadeUp}
-          className="mx-auto mt-10 font-display font-light text-bone leading-[1.02] tracking-[-0.015em]"
-          style={{
-            fontSize: "clamp(36px, 6vw, 80px)",
-            maxWidth: "880px",
-            textWrap: "pretty",
-          }}
-        >
-          Confiez votre bien à une maison{" "}
-          <br className="hidden md:block" />
-          qui{"\u00A0"}
-          <span className="italic text-gold/95">le&nbsp;mérite</span>.
-        </motion.h2>
-
-        <motion.p
-          variants={fadeUp}
-          className="mx-auto mt-10 text-[16px] md:text-[18px] leading-[1.75] text-pearl font-light"
-          style={{ maxWidth: "640px", textWrap: "pretty" }}
-        >
-          Que vous souhaitiez maximiser le rendement d&apos;un investissement
-          locatif ou simplement déléguer la gestion de votre résidence
-          secondaire en toute sérénité, nous serons honorés de vous
-          accompagner.
-        </motion.p>
-
-        {/* 2 CTAs */}
-        <motion.div
-          variants={fadeUp}
-          className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-4"
-        >
-          <PremiumButton
-            href="/diagnostic"
-            variant="primary"
-            size="lg"
-            withArrow
-          >
-            Lancer mon diagnostic
+      <div className="mx-auto flex max-w-[860px] flex-col items-center gap-5 px-[clamp(20px,4vw,48px)] pt-[clamp(84px,10vw,140px)] pb-[clamp(36px,4vw,56px)] text-center">
+        <h2 className="text-[clamp(1.875rem,3.8vw,3.125rem)] leading-[1.12]">
+          {title}
+        </h2>
+        <p className="max-w-[620px] text-lg text-brume">{text}</p>
+        <div className="mt-1.5 flex flex-wrap justify-center gap-3.5">
+          <PremiumButton href="/diagnostic" size="lg" withArrow>
+            Lancer mon estimation
           </PremiumButton>
-          <PremiumButton href="/contact" variant="ghost" size="lg">
+          <PremiumButton
+            href="/contact"
+            variant="secondary"
+            surface="bleu"
+            size="lg"
+            className="font-semibold"
+          >
             Nous contacter
           </PremiumButton>
-        </motion.div>
+        </div>
+        <p className="text-sm text-brume/85">
+          Réponse personnelle sous 24 heures · Rendez-vous sur place ou en
+          visio · Aucun engagement à ce stade
+        </p>
+      </div>
 
-        {/* 3 mini-pictos de réassurance */}
-        <motion.ul
-          variants={fadeUp}
-          className="mt-12 flex flex-wrap items-center justify-center gap-x-10 gap-y-5"
-        >
-          {REASSURANCES.map((item) => {
-            const Icon = item.icon;
-            return (
-              <li
-                key={item.label}
-                className="flex items-center gap-2.5"
-              >
-                <Icon
-                  size={16}
-                  strokeWidth={1.5}
-                  className="text-gold"
-                  aria-hidden="true"
-                />
-                <span className="text-[12px] uppercase tracking-[0.22em] text-pearl">
-                  {item.label}
-                </span>
-              </li>
-            );
-          })}
-        </motion.ul>
-
-        {/* Réassurance finale */}
-        <motion.p
-          variants={fadeUp}
-          className="mt-10 italic text-[13px] text-pearl/80 font-light"
-          style={{ textWrap: "pretty" }}
-        >
-          Réponse personnelle sous 24 heures · Rendez-vous physique ou
-          visioconférence · Aucun engagement à ce stade
-        </motion.p>
-      </motion.div>
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 1440 220"
+        preserveAspectRatio="xMidYMax slice"
+        className="block h-[clamp(110px,15vw,220px)] w-full"
+      >
+        <defs>
+          <mask
+            id={maskId}
+            maskUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width="240"
+            height="140"
+          >
+            <rect x="0" y="0" width="240" height="140" fill="#fff" />
+            <path
+              d={CAP_PATH}
+              fill="#000"
+              stroke="#000"
+              strokeWidth="9"
+              strokeLinejoin="round"
+            />
+          </mask>
+        </defs>
+        <g transform="translate(486,-6) scale(2.12)">
+          <circle
+            cx="173"
+            cy="40"
+            r="35"
+            className="fill-corail"
+            mask={`url(#${maskId})`}
+          />
+          <path d={CAP_PATH} className="fill-creme" />
+        </g>
+        <path
+          d="M0,220 L0,206 C240,172 500,158 760,160 C1010,162 1250,178 1440,204 L1440,220 Z"
+          className="fill-ciel"
+        />
+        <path
+          d="M0,220 L0,216 C240,186 500,174 760,176 C1010,178 1250,192 1440,214 L1440,220 Z"
+          className="fill-marine"
+        />
+      </svg>
     </section>
   );
 }

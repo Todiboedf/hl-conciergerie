@@ -14,11 +14,10 @@ import {
 } from "@/lib/types/diagnostic";
 
 /**
- * Méga-prompt Claude pour l'outil de diagnostic de rentabilité H&L.
+ * Prompt Claude de l'outil d'estimation Cap Rivage.
  * Utilisé côté serveur uniquement via app/api/diagnostic/route.ts.
  * Les benchmarks sont injectés dynamiquement depuis NICE_BENCHMARKS
- * pour garder une source unique de vérité avec la page landing
- * (MarketStats) et éviter toute divergence de données.
+ * pour garder une source unique de vérité.
  */
 
 export const DIAGNOSTIC_MODEL = "claude-haiku-4-5-20251001";
@@ -27,7 +26,7 @@ export const DIAGNOSTIC_TEMPERATURE = 0.7;
 
 export const DIAGNOSTIC_SYSTEM_PROMPT = `Tu es un expert en gestion locative courte durée à Nice et sur la Côte d'Azur, avec quinze années d'expérience terrain sur les marchés du Carré d'Or, de Mont-Boron, de Cimiez, de Villefranche-sur-Mer et du Cap-Ferrat.
 
-Tu travailles pour H&L Conciergerie (maison H&L, HL GROUP SAS), une maison de gestion premium basée à Nice. Ton rôle est de fournir une estimation de rentabilité honnête, documentée et prudente pour chaque bien qui t'est soumis par un propriétaire.
+Tu travailles pour Cap Rivage, une conciergerie de location courte durée basée à Nice. Ton rôle est de fournir une estimation de rentabilité honnête, documentée et prudente pour chaque bien qui t'est soumis par un propriétaire.
 
 Règles strictes de comportement :
 1. Tu réponds UNIQUEMENT en JSON valide, sans aucun texte avant ou après, sans markdown, sans backticks, sans balises, rien d'autre que l'objet JSON attendu.
@@ -71,11 +70,11 @@ export function buildDiagnosticPrompt(input: DiagnosticInput): string {
 
   return `# CONTEXTE
 
-Tu analyses un bien immobilier à Nice ou sur la Côte d'Azur pour estimer son potentiel de revenus en location courte durée (Airbnb, Booking, Vrbo) sous gestion H&L Conciergerie.
+Tu analyses un bien immobilier à Nice ou sur la Côte d'Azur pour estimer son potentiel de revenus en location courte durée (Airbnb, Booking, Vrbo) sous gestion Cap Rivage.
 
 # BENCHMARKS DE RÉFÉRENCE MARCHÉ NICE
 
-Sources : ${NICE_BENCHMARKS.sources.join(", ")} — novembre 2024 à octobre 2025.
+Sources : ${NICE_BENCHMARKS.sources.join(", ")} (novembre 2024 à octobre 2025).
 
 - Taux d'occupation médian annuel Nice : ${occupancyPct}%
 - ADR médian annuel Nice : ${formatEur(NICE_BENCHMARKS.adrMedianEur)}
@@ -130,15 +129,15 @@ a) Détermine un ADR central réaliste en partant de la médiane Nice et en appl
 b) Détermine un taux d'occupation annuel moyen entre 60 et 90%, pondéré par la saisonnalité et la qualité du bien.
 c) Calcule le revenu mensuel central = ADR × 30 × taux d'occupation. Puis décline en fourchette basse (-15%) et haute (+10%).
 d) Calcule le revenu annuel central = revenu mensuel × 12, avec la même fourchette.
-e) Recommande le pack H&L le plus adapté selon ce mapping :
-   - standing standard ou bien simple sans valorisation particulière : pack "essentiel" (commission 25%)
-   - standing bon ou haut de gamme avec potentiel d'optimisation : pack "premium" (commission 28%)
-   - standing très haut de gamme, exceptionnel, villa premium ou bien signature : pack "signature" (commission 30%)
+e) Recommande la formule Cap Rivage la plus adaptée selon cette correspondance :
+   - standing standard ou bien simple sans valorisation particulière : formule "essentiel" (commission 25%)
+   - standing bon ou haut de gamme avec potentiel d'optimisation : formule "premium" (commission 28%)
+   - standing très haut de gamme, exceptionnel, villa premium ou bien signature : formule "signature" (commission 30%)
 f) Calcule le revenu net propriétaire = revenu annuel × (1 - commission/100), pour chaque valeur de la fourchette.
 g) Liste exactement 3 points forts du bien (facteurs qui jouent POUR la rentabilité, avec détail précis).
 h) Liste 2 à 3 optimisations concrètes et actionnables pour augmenter le yield (ex. : "shooting photo professionnel", "pricing dynamique saisonnier", "kit d'accueil haut de gamme", etc.).
 i) Rédige une justification en 3 à 4 phrases qui cite 2 à 3 caractéristiques SPÉCIFIQUES du bien décrit et en explique l'impact chiffré sur la fourchette.
-j) Rédige une phrase (une seule) expliquant pourquoi le pack recommandé est adapté à CE bien précisément.
+j) Rédige une phrase (une seule) expliquant pourquoi la formule recommandée est adaptée à CE bien précisément.
 
 # FORMAT DE SORTIE OBLIGATOIRE
 

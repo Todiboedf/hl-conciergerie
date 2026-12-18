@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { Resend } from "resend";
 import { getClientIp, isAllowedOrigin, isRateLimited } from "@/lib/rateLimit";
+import { SITE } from "@/lib/site";
 
 /**
  * Route POST /api/contact
  *
  * Reçoit les demandes du formulaire de contact du site, les valide
- * avec zod, puis envoie un email HTML à l'adresse de l'équipe H&L via
+ * avec zod, puis envoie un email HTML à l'adresse de l'équipe Cap Rivage via
  * Resend. Le reply-to est celui du contact pour qu'une simple réponse
  * depuis la boîte équipe arrive directement au prospect.
  *
@@ -27,7 +28,7 @@ const contactSchema = z.object({
     .trim()
     .min(1, "Le nom est requis")
     .max(80, "Nom trop long"),
-  email: z.string().trim().email("Email invalide"),
+  email: z.string().trim().email("Adresse e-mail invalide"),
   phone: z
     .string()
     .trim()
@@ -74,59 +75,59 @@ function renderHtmlEmail(data: ContactPayload): string {
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>Nouvelle demande de contact · H&amp;L Conciergerie</title>
+    <title>Nouvelle demande de contact · Cap Rivage</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#0A0A0A;color:#F8F6F0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0A0A0A;padding:40px 16px;">
+  <body style="margin:0;padding:0;background-color:#FAF5EF;color:#0B1E46;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FAF5EF;padding:40px 16px;">
       <tr>
         <td align="center">
-          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background-color:#131313;border:1px solid rgba(201,168,76,0.25);">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #E6DCCB;border-radius:16px;">
             <tr>
-              <td style="padding:36px 40px 24px 40px;border-bottom:1px solid rgba(201,168,76,0.2);">
-                <p style="margin:0;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#C9A84C;">H&amp;L Conciergerie</p>
-                <h1 style="margin:12px 0 0 0;font-family:Georgia,serif;font-weight:400;font-size:26px;color:#F8F6F0;">Nouvelle demande de contact</h1>
+              <td style="padding:36px 40px 24px 40px;border-bottom:1px solid #E6DCCB;">
+                <p style="margin:0;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#00359B;">Cap Rivage</p>
+                <h1 style="margin:12px 0 0 0;font-family:Montserrat,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700;font-size:26px;color:#0B1E46;">Nouvelle demande de contact</h1>
               </td>
             </tr>
             <tr>
               <td style="padding:32px 40px;">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                   <tr>
-                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#A8A8A8;width:42%;">Contact</td>
-                    <td style="padding:8px 0;font-size:14px;color:#F8F6F0;">${escapeHtml(data.firstName)} ${escapeHtml(data.lastName)}</td>
+                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#3A4868;width:42%;">Contact</td>
+                    <td style="padding:8px 0;font-size:14px;color:#0B1E46;">${escapeHtml(data.firstName)} ${escapeHtml(data.lastName)}</td>
                   </tr>
                   <tr>
-                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#A8A8A8;">Email</td>
-                    <td style="padding:8px 0;font-size:14px;color:#F8F6F0;"><a href="mailto:${escapeHtml(data.email)}" style="color:#C9A84C;text-decoration:none;">${escapeHtml(data.email)}</a></td>
+                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#3A4868;">Email</td>
+                    <td style="padding:8px 0;font-size:14px;color:#0B1E46;"><a href="mailto:${escapeHtml(data.email)}" style="color:#00359B;text-decoration:none;">${escapeHtml(data.email)}</a></td>
                   </tr>
                   ${
                     data.phone
                       ? `<tr>
-                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#A8A8A8;">Téléphone</td>
-                    <td style="padding:8px 0;font-size:14px;color:#F8F6F0;">${escapeHtml(data.phone)}</td>
+                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#3A4868;">Téléphone</td>
+                    <td style="padding:8px 0;font-size:14px;color:#0B1E46;">${escapeHtml(data.phone)}</td>
                   </tr>`
                       : ""
                   }
                   <tr>
-                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#A8A8A8;">Type de bien</td>
-                    <td style="padding:8px 0;font-size:14px;color:#F8F6F0;">${escapeHtml(propertyTypeLabel)}</td>
+                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#3A4868;">Type de bien</td>
+                    <td style="padding:8px 0;font-size:14px;color:#0B1E46;">${escapeHtml(propertyTypeLabel)}</td>
                   </tr>
                   <tr>
-                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#A8A8A8;">Localisation</td>
-                    <td style="padding:8px 0;font-size:14px;color:#F8F6F0;">${escapeHtml(data.location)}</td>
+                    <td style="padding:8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#3A4868;">Localisation</td>
+                    <td style="padding:8px 0;font-size:14px;color:#0B1E46;">${escapeHtml(data.location)}</td>
                   </tr>
                 </table>
-                <div style="margin:28px 0 12px 0;height:1px;background:linear-gradient(to right,rgba(201,168,76,0.4),transparent);"></div>
-                <p style="margin:0 0 8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#A8A8A8;">Message</p>
-                <p style="margin:0;font-size:15px;line-height:1.7;color:#F8F6F0;white-space:pre-wrap;">${escapeHtml(data.message)}</p>
+                <div style="margin:28px 0 12px 0;height:1px;background:#E6DCCB;"></div>
+                <p style="margin:0 0 8px 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#3A4868;">Message</p>
+                <p style="margin:0;font-size:15px;line-height:1.7;color:#0B1E46;white-space:pre-wrap;">${escapeHtml(data.message)}</p>
               </td>
             </tr>
             <tr>
-              <td style="padding:20px 40px 32px 40px;border-top:1px solid rgba(201,168,76,0.2);">
-                <p style="margin:0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#A8A8A8;">Répondre directement à ce message pour contacter le prospect.</p>
+              <td style="padding:20px 40px 32px 40px;border-top:1px solid #E6DCCB;">
+                <p style="margin:0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#3A4868;">Répondre directement à ce message pour contacter le prospect.</p>
               </td>
             </tr>
           </table>
-          <p style="margin:20px 0 0 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#A8A8A8;">H&amp;L Conciergerie · HL GROUP SAS · Nice</p>
+          <p style="margin:20px 0 0 0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#3A4868;">Cap Rivage · Conciergerie · Nice</p>
         </td>
       </tr>
     </table>
@@ -142,7 +143,7 @@ function renderPlainTextEmail(data: ContactPayload): string {
   }[data.propertyType];
 
   return [
-    "H&L Conciergerie · Nouvelle demande de contact",
+    "Cap Rivage · Nouvelle demande de contact",
     "",
     `Contact      : ${data.firstName} ${data.lastName}`,
     `Email        : ${data.email}`,
@@ -159,6 +160,8 @@ function renderPlainTextEmail(data: ContactPayload): string {
     .filter(Boolean)
     .join("\n");
 }
+
+const SEND_ERROR = `Une erreur est survenue lors de l'envoi du message. Merci de réessayer ou de nous écrire directement à ${SITE.email}.`;
 
 export async function POST(request: Request) {
   if (!isAllowedOrigin(request)) {
@@ -210,22 +213,26 @@ export async function POST(request: Request) {
   const data = parsed.data;
 
   const apiKey = process.env.RESEND_API_KEY;
-  const fromEmail =
-    process.env.RESEND_FROM_EMAIL ?? "contact@hl-conciergerie.com";
-  const toEmail = process.env.RESEND_TO_EMAIL ?? "contact@hl-conciergerie.com";
+  const fromEmail = process.env.RESEND_FROM_EMAIL ?? SITE.email;
+  const toEmail = process.env.RESEND_TO_EMAIL ?? SITE.email;
 
-  // Dev fallback : si la clé Resend n'est pas configurée, on simule
-  // un succès côté serveur pour permettre les tests UI localement.
+  // Sans clé Resend, aucun e-mail ne part.
+  // En local, on simule un succès pour tester l'interface.
+  // En ligne, on le dit au visiteur : pas de faux « message envoyé ».
   if (!apiKey) {
-    // Log minimal côté dev, sans dépendance console en prod car
-    // ce chemin n'est pris qu'en local (pas de clé configurée).
     if (process.env.NODE_ENV !== "production") {
       console.warn(
-        "[api/contact] RESEND_API_KEY manquante — dev fallback, email non envoyé.",
+        "[api/contact] RESEND_API_KEY manquante : succès simulé, e-mail non envoyé.",
         { firstName: data.firstName, email: data.email },
       );
+      return NextResponse.json({ success: true, dev: true });
     }
-    return NextResponse.json({ success: true, dev: true });
+    return NextResponse.json(
+      {
+        error: `Notre formulaire n'est pas encore relié à notre messagerie. Écrivez-nous directement à ${SITE.email}.`,
+      },
+      { status: 503 },
+    );
   }
 
   try {
@@ -233,7 +240,7 @@ export async function POST(request: Request) {
     const subject = `Nouvelle demande · ${data.firstName} ${data.lastName} · ${data.location}`;
 
     const result = await resend.emails.send({
-      from: `H&L Conciergerie <${fromEmail}>`,
+      from: `Cap Rivage <${fromEmail}>`,
       to: [toEmail],
       replyTo: data.email,
       subject,
@@ -247,8 +254,7 @@ export async function POST(request: Request) {
       }
       return NextResponse.json(
         {
-          error:
-            "Une erreur est survenue lors de l'envoi du message. Merci de réessayer ou de nous écrire directement à contact@hl-conciergerie.com.",
+          error: SEND_ERROR,
         },
         { status: 500 },
       );
@@ -261,8 +267,7 @@ export async function POST(request: Request) {
     }
     return NextResponse.json(
       {
-        error:
-          "Une erreur est survenue lors de l'envoi du message. Merci de réessayer ou de nous écrire directement à contact@hl-conciergerie.com.",
+        error: SEND_ERROR,
       },
       { status: 500 },
     );

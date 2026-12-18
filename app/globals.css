@@ -5,102 +5,75 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   H&L CONCIERGERIE — DESIGN TOKENS
-   Palette stricte (max 5% surface or). Direction artistique
-   sobre, hôtelière de prestige : Aman, Cheval Blanc, Rosewood.
+   CAP RIVAGE : JETONS DE DESIGN
+   Bleu de la baie, corail des toits, crème du sable.
+   Le corail porte toujours du texte marine (contraste AA).
    ============================================================ */
 
 :root {
-  /* H&L palette signature */
-  --black: #0A0A0A;
-  --black-elevated: #131313;
-  --gold: #C9A84C;
-  --gold-dark: #8A7030;
-  --gold-border: #D4C89A;
-  --cream: #F5F2EA;
-  --bone: #F8F6F0;
-  --pearl: #A8A8A8;
+  /* Palette */
+  --marine: #0b1e46; /* texte, pied de page */
+  --royal: #00359b; /* fonds forts, liens, pictogrammes */
+  --royal-fonce: #002a7c; /* survol sur royal */
+  --ciel: #4fd2fe; /* vague, filets sur bleu */
+  --ecume: #9fddff; /* sur-titres et liens sur bleu */
+  --brume: #dce8ff; /* texte courant sur bleu */
+  --corail: #fd674c; /* actions, barre d'accent */
+  --corail-fonce: #f2553a; /* survol du corail */
+  --creme: #faf5ef; /* fond de page */
+  --sable: #f3eadb; /* sections alternées */
+  --ligne: #e6dccb; /* filets et bordures */
+  --ardoise: #3a4868; /* texte secondaire */
 
-  /* shadcn token mapping → H&L */
-  --background: var(--black);
-  --foreground: var(--bone);
-  --card: var(--black-elevated);
-  --card-foreground: var(--bone);
-  --popover: var(--black-elevated);
-  --popover-foreground: var(--bone);
-  --primary: var(--gold);
-  --primary-foreground: var(--black);
-  --secondary: #1A1A1A;
-  --secondary-foreground: var(--bone);
-  --muted: #1A1A1A;
-  --muted-foreground: var(--pearl);
-  --accent: var(--gold-dark);
-  --accent-foreground: var(--bone);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: rgba(212, 200, 154, 0.18);
-  --input: rgba(212, 200, 154, 0.22);
-  --ring: var(--gold);
-  --radius: 0.125rem;
+  /* Correspondance shadcn */
+  --background: var(--creme);
+  --foreground: var(--marine);
+  --card: #ffffff;
+  --card-foreground: var(--marine);
+  --popover: #ffffff;
+  --popover-foreground: var(--marine);
+  --primary: var(--royal);
+  --primary-foreground: #ffffff;
+  --secondary: var(--sable);
+  --secondary-foreground: var(--marine);
+  --muted: var(--sable);
+  --muted-foreground: var(--ardoise);
+  --accent: var(--sable);
+  --accent-foreground: var(--marine);
+  --destructive: #b42318;
+  --border: var(--ligne);
+  --input: #d8cdb9;
+  --ring: var(--royal);
+  --radius: 0.75rem;
 
-  --chart-1: var(--gold);
-  --chart-2: var(--gold-dark);
-  --chart-3: var(--gold-border);
-  --chart-4: var(--pearl);
-  --chart-5: var(--cream);
+  --chart-1: var(--royal);
+  --chart-2: var(--corail);
+  --chart-3: var(--ciel);
+  --chart-4: var(--ardoise);
+  --chart-5: var(--sable);
 
-  --sidebar: var(--black);
-  --sidebar-foreground: var(--bone);
-  --sidebar-primary: var(--gold);
-  --sidebar-primary-foreground: var(--black);
-  --sidebar-accent: #1A1A1A;
-  --sidebar-accent-foreground: var(--bone);
-  --sidebar-border: rgba(212, 200, 154, 0.18);
-  --sidebar-ring: var(--gold);
-
-  /* Layout */
-  --header-height: 5.5rem; /* 88px : accommodates ~83px lg header + buffer */
-  --section-padding-y: 8rem; /* 128px : base vertical rhythm between sections */
-}
-
-.dark {
-  /* Le site est dark par défaut, la classe .dark reste alignée */
-  --background: var(--black);
-  --foreground: var(--bone);
-  --card: var(--black-elevated);
-  --card-foreground: var(--bone);
-  --popover: var(--black-elevated);
-  --popover-foreground: var(--bone);
-  --primary: var(--gold);
-  --primary-foreground: var(--black);
-  --secondary: #1A1A1A;
-  --secondary-foreground: var(--bone);
-  --muted: #1A1A1A;
-  --muted-foreground: var(--pearl);
-  --accent: var(--gold-dark);
-  --accent-foreground: var(--bone);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: rgba(212, 200, 154, 0.18);
-  --input: rgba(212, 200, 154, 0.22);
-  --ring: var(--gold);
+  /* Mise en page */
+  --header-height: 4.75rem;
 }
 
 @theme inline {
-  /* Couleurs H&L exposées comme classes Tailwind */
-  --color-black: var(--black);
-  --color-black-elevated: var(--black-elevated);
-  --color-gold: var(--gold);
-  --color-gold-dark: var(--gold-dark);
-  --color-gold-border: var(--gold-border);
-  --color-cream: var(--cream);
-  --color-bone: var(--bone);
-  --color-pearl: var(--pearl);
+  --color-marine: var(--marine);
+  --color-royal: var(--royal);
+  --color-royal-fonce: var(--royal-fonce);
+  --color-ciel: var(--ciel);
+  --color-ecume: var(--ecume);
+  --color-brume: var(--brume);
+  --color-corail: var(--corail);
+  --color-corail-fonce: var(--corail-fonce);
+  --color-creme: var(--creme);
+  --color-sable: var(--sable);
+  --color-ligne: var(--ligne);
+  --color-ardoise: var(--ardoise);
 
-  /* Fonts */
-  --font-sans: var(--font-sans), system-ui, sans-serif;
-  --font-display: var(--font-display), Georgia, serif;
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-montserrat), "Helvetica Neue", Arial, sans-serif;
   --font-heading: var(--font-display);
 
-  /* Mapping shadcn (héritage init) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -125,11 +98,13 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  --radius-sm: 0;
-  --radius-md: 0.0625rem;
-  --radius-lg: 0.125rem;
-  --radius-xl: 0.25rem;
-  --radius-2xl: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
 }
 
 /* ============================================================
@@ -139,186 +114,154 @@
 @layer base {
   * {
     @apply border-border;
-    outline-color: rgb(201 168 76 / 0.5);
   }
 
   html {
-    @apply font-sans;
-    background-color: var(--black);
-    color: var(--bone);
+    background-color: var(--creme);
+    color: var(--marine);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: var(--black);
-    color: var(--bone);
-    font-family: var(--font-sans), system-ui, sans-serif;
-    font-weight: 400;
-    font-feature-settings: "kern", "liga", "calt";
+    background-color: var(--creme);
+    color: var(--marine);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
     overflow-x: hidden;
   }
 
-  /* Compensation du Header fixed pour les ancres (#essentiel, #faq, etc.)
-     et les titres quand on scrolle dessus. */
-  section[id],
-  [id]:is(section, article, div, h1, h2, h3),
   h1,
   h2,
-  h3 {
-    scroll-margin-top: calc(var(--header-height) + 2rem);
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
-  /* Sélection de texte on-brand : fond or, texte noir */
+  /* L'en-tête est collant : on décale les ancres d'autant. */
+  [id] {
+    scroll-margin-top: calc(var(--header-height) + 1.5rem);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--royal);
+    outline-offset: 3px;
+  }
+
+  .sur-bleu :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  /* Carte claire posée sur un fond bleu : le halo redevient bleu. */
+  .sur-bleu .sur-clair :focus-visible {
+    outline-color: var(--royal);
+  }
+
   ::selection {
-    background-color: rgba(201, 168, 76, 0.3);
-    color: var(--black);
-  }
-  ::-moz-selection {
-    background-color: rgba(201, 168, 76, 0.3);
-    color: var(--black);
+    background-color: rgb(79 210 254 / 0.4);
+    color: var(--marine);
   }
 
-  /* Scrollbar discret on-brand : 8px, thumb gold/30, hover gold/60 */
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(201, 168, 76, 0.3);
-    border-radius: 0;
-    transition: background 200ms ease-out;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(201, 168, 76, 0.6);
-  }
-  /* Firefox */
-  html {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(201, 168, 76, 0.3) transparent;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 /* ============================================================
-   UTILITAIRES SIGNATURE
+   COMPOSANTS DE BASE (surchargeables par les utilitaires)
    ============================================================ */
 
-@layer utilities {
-  /* Texte serif display H&L */
-  .font-display {
-    font-family: var(--font-display), Georgia, "Times New Roman", serif;
-    font-feature-settings: "liga", "dlig", "swsh";
-  }
-
-  /* Eyebrow label premium uppercase tracking */
-  .eyebrow {
-    font-family: var(--font-sans), system-ui, sans-serif;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--gold);
-  }
-
-  /* Variante d'eyebrow pour sections cream : or sombre pour le contraste */
-  .eyebrow-cream {
-    font-family: var(--font-sans), system-ui, sans-serif;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--gold-dark);
-  }
-
-  /* Conteneur premium consistent */
-  .container-hl {
+@layer components {
+  /* Largeur de lecture du site : 1240 px, marges fluides. */
+  .conteneur {
     width: 100%;
-    max-width: 1440px;
+    max-width: 1240px;
     margin-inline: auto;
-    padding-inline: clamp(1.25rem, 4vw, 4rem);
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
   }
 
-  /* Grain overlay SVG (data-uri) — opacity 0.03 */
-  .grain-overlay {
-    position: relative;
-    isolation: isolate;
-  }
-  .grain-overlay::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.035;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.79 0 0 0 0 0.66 0 0 0 0 0.30 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Rythme vertical d'une section standard. */
+  .section-y {
+    padding-block: clamp(3.5rem, 7vw, 6.25rem);
   }
 
-  /* Glow orb doré radial */
-  .glow-orb {
-    position: absolute;
-    border-radius: 9999px;
-    background: radial-gradient(circle at center, rgba(201, 168, 76, 0.32) 0%, rgba(201, 168, 76, 0.08) 35%, transparent 70%);
-    filter: blur(40px);
-    pointer-events: none;
-    z-index: 0;
+  /* Titres en Montserrat. */
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
-  /* Gradient radial dark profondeur */
-  .radial-dark {
-    background: radial-gradient(ellipse at center top, #131313 0%, #0A0A0A 60%);
+  /* Sur-titre : annonce la section. Royal sur clair, écume sur bleu. */
+  .surtitre {
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--royal);
   }
 
-  /* Bordure or fine signature */
-  .border-gold-fine {
-    border-color: rgba(201, 168, 76, 0.4);
+  .surtitre-clair {
+    color: var(--ecume);
   }
 
-  /* Animation reveal staggered helpers */
-  .will-animate {
-    opacity: 0;
-    transform: translateY(20px);
+  /* Corps des pages légales. */
+  .legal-body a {
+    color: var(--royal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .legal-body a:hover {
+    color: var(--marine);
+  }
+
+  .legal-body strong {
+    font-weight: 600;
+    color: var(--marine);
   }
 }
 
 /* ============================================================
-   PRINT — force visibility of animated elements
-   ============================================================
-   Sans cette règle, les éléments Framer Motion `whileInView`
-   restent à opacity 0 / translateY lors de l'impression PDF
-   (pas d'IntersectionObserver en mode print). On force donc
-   chaque élément à son état final visible, et on désactive
-   animations et transitions pour une capture propre. */
+   IMPRESSION
+   Les éléments animés à l'apparition restent invisibles sans
+   IntersectionObserver : on force leur état final.
+   ============================================================ */
+
 @media print {
   * {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
     transition: none !important;
-    filter: none !important;
   }
 
-  /* Fonds sombres → conversion print-friendly */
   body,
   section,
   header,
   footer {
     background: #ffffff !important;
-    color: #0a0a0a !important;
+    color: #0b1e46 !important;
   }
 
-  /* Masquer les glow orbs et grain overlay qui alourdissent l'impression */
-  .glow-orb,
-  .grain-overlay::after,
-  [aria-hidden="true"]:is([class*="glow"], [class*="pattern"]) {
-    display: none !important;
-  }
-
-  /* Header et Footer : simplification pour l'impression */
   header {
     position: static !important;
   }

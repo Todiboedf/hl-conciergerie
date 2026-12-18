@@ -1,7 +1,7 @@
 import type { PackId } from "@/lib/types";
 
 /**
- * Types stricts du moteur de diagnostic de rentabilité H&L.
+ * Types stricts de l'outil d'estimation Cap Rivage.
  * Consommés par :
  * - components/diagnostic/DiagnosticForm.tsx (état local + validation Zod)
  * - components/diagnostic/DiagnosticResult.tsx (affichage du résultat)

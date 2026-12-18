@@ -6,9 +6,8 @@ import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { cn } from "@/lib/utils";
 
 /**
- * Wrappers RadioGroup + RadioGroupItem basés sur @base-ui/react.
- * Style aligné sur le reste du système H&L (checkbox, switch, input) :
- * palette cream sur fond clair, focus ring or.
+ * Groupe de boutons radio basé sur @base-ui/react, aux couleurs du
+ * site : contour beige, bleu royal une fois coché.
  */
 function RadioGroup<Value extends string>({
   className,
@@ -33,9 +32,8 @@ interface RadioGroupItemProps {
 }
 
 /**
- * Radio circulaire minimaliste H&L. Utilisé principalement via le
- * composant `RadioCard` ci-dessous qui englobe tout le label dans
- * une zone cliquable plus large (motif récurrent du diagnostic).
+ * Pastille radio. Utilisée surtout via `RadioCard` ci-dessous, qui
+ * rend toute la carte cliquable.
  */
 function RadioGroupItem({
   className,
@@ -51,24 +49,21 @@ function RadioGroupItem({
       disabled={disabled}
       aria-label={ariaLabel}
       className={cn(
-        "relative flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-gold-dark/40 bg-transparent transition-colors outline-none",
-        "focus-visible:border-gold-dark focus-visible:ring-3 focus-visible:ring-gold-dark/30",
-        "data-checked:border-gold-dark data-checked:bg-white",
+        "relative flex size-[18px] shrink-0 items-center justify-center rounded-full border border-input bg-white transition-colors outline-none",
+        "focus-visible:border-royal focus-visible:ring-3 focus-visible:ring-royal/30",
+        "data-checked:border-royal",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
     >
-      <RadioPrimitive.Indicator
-        className="block h-2 w-2 rounded-full bg-gold-dark"
-      />
+      <RadioPrimitive.Indicator className="block size-2.5 rounded-full bg-royal" />
     </RadioPrimitive.Root>
   );
 }
 
 /**
- * Carte radio premium : toute la carte est cliquable. État coché
- * (détecté via l'attribut data-checked du Radio.Root sous-jacent)
- * appliqué par sélection ciblée pour éviter un state React en plus.
+ * Carte radio : toute la carte est cliquable. L'état coché est lu
+ * sur l'attribut `data-checked` de la pastille, sans état React en plus.
  */
 interface RadioCardProps {
   value: string;
@@ -88,25 +83,24 @@ function RadioCard({
   return (
     <label
       className={cn(
-        "group relative flex cursor-pointer items-start gap-3 border border-gold-dark/25 bg-white/40 px-4 py-3.5 transition-all",
-        "hover:border-gold-dark/55 hover:bg-white/60",
-        "has-[[data-checked]]:border-gold-dark has-[[data-checked]]:bg-white",
-        "has-[[data-checked]]:shadow-[0_6px_20px_-10px_rgba(138,112,48,0.35)]",
+        "flex cursor-pointer items-start gap-3 rounded-xl border border-input bg-white px-4 py-3.5 transition-colors",
+        "hover:border-royal/60",
+        "has-[[data-checked]]:border-royal has-[[data-checked]]:bg-royal/5",
         disabled && "cursor-not-allowed opacity-60",
         className,
       )}
     >
       <RadioGroupItem value={value} disabled={disabled} className="mt-0.5" />
-      <div className="flex flex-col gap-0.5">
-        <span className="text-[14px] text-black leading-tight font-medium">
+      <span className="flex flex-col gap-0.5">
+        <span className="text-[15px] leading-tight font-medium text-marine">
           {label}
         </span>
         {description && (
-          <span className="text-[12.5px] text-black/60 leading-snug font-light">
+          <span className="text-[13.5px] leading-snug text-ardoise">
             {description}
           </span>
         )}
-      </div>
+      </span>
     </label>
   );
 }

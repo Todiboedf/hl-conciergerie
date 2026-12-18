@@ -3,8 +3,9 @@ import type { NextConfig } from "next";
 const cspDirectives = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.clarity.ms https://*.clarity.ms https://va.vercel-scripts.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  // Les polices sont servies par le site lui-même (app/fonts).
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data: blob: https://www.clarity.ms https://*.clarity.ms",
   "connect-src 'self' https://www.clarity.ms https://*.clarity.ms https://api.anthropic.com https://api.resend.com https://vitals.vercel-insights.com",
   "frame-ancestors 'self'",
@@ -40,6 +41,15 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+    ];
+  },
+  // Pages retirées à la refonte Cap Rivage : on renvoie vers l'accueil
+  // plutôt que de laisser une 404. Redirections temporaires, pour
+  // pouvoir rouvrir ces adresses plus tard.
+  async redirects() {
+    return [
+      { source: "/proprietaires", destination: "/", permanent: false },
+      { source: "/voyageurs", destination: "/", permanent: false },
     ];
   },
 };

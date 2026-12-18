@@ -1,56 +1,54 @@
-import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { ClarityAnalytics } from "@/components/ClarityAnalytics";
+import { SITE, SITE_URL } from "@/lib/site";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+// Polices variables hébergées dans le dépôt (licence OFL, voir
+// app/fonts/OFL-*.txt) : aucun appel réseau au build ni au chargement.
+const montserrat = localFont({
+  src: "./fonts/montserrat-latin-variable.woff2",
+  variable: "--font-montserrat",
+  weight: "100 900",
   display: "swap",
 });
 
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+const inter = localFont({
+  src: "./fonts/inter-latin-variable.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
   display: "swap",
 });
 
-// Fallback Vercel preview pour le premier déploiement (sans domaine custom).
-// Une fois le domaine hl-conciergerie.com branché, définir NEXT_PUBLIC_SITE_URL
-// sur Vercel pour basculer les meta Open Graph sur le domaine final.
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://hl-conciergerie.com";
+const DESCRIPTION =
+  "Conciergerie niçoise pour la location courte durée\u00A0: annonces, voyageurs, ménage, tarifs. Vous recevez vos revenus et un relevé clair chaque mois.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "H&L Conciergerie · Gestion locative premium à Nice & Côte d'Azur",
-    template: "%s · H&L Conciergerie",
+    default: `${SITE.name} · Conciergerie et gestion locative à Nice`,
+    template: `%s · ${SITE.name}`,
   },
-  description:
-    "Conciergerie haut de gamme spécialisée dans la location courte durée à Nice et sur la Côte d'Azur. Maximisez vos revenus locatifs sans vous en occuper.",
+  description: DESCRIPTION,
   alternates: { canonical: "/" },
   keywords: [
     "conciergerie Nice",
     "gestion locative Nice",
-    "location courte durée Côte d'Azur",
-    "Airbnb Nice",
-    "conciergerie premium",
+    "location courte durée Nice",
+    "conciergerie Airbnb Nice",
+    "Cap Rivage",
   ],
-  authors: [{ name: "HL GROUP SAS" }],
+  authors: [{ name: SITE.name }],
   openGraph: {
     type: "website",
     locale: "fr_FR",
-    url: siteUrl,
-    siteName: "H&L Conciergerie",
-    title: "H&L Conciergerie · Gestion locative premium à Nice",
-    description:
-      "Maximisez vos revenus locatifs sans vous en occuper. Conciergerie haut de gamme à Nice & Côte d'Azur.",
+    url: SITE_URL,
+    siteName: SITE.name,
+    title: `${SITE.name} · Conciergerie et gestion locative à Nice`,
+    description: DESCRIPTION,
   },
   robots: {
     index: true,
@@ -58,67 +56,38 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#00359b",
+};
+
+const POSTAL_ADDRESS = {
+  "@type": "PostalAddress",
+  addressLocality: "Nice",
+  addressRegion: "Provence-Alpes-Côte d'Azur",
+  postalCode: "06000",
+  addressCountry: "FR",
+};
+
 const localBusinessJsonLd = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
-  name: "H&L Conciergerie",
-  legalName: "HL GROUP SAS",
-  url: siteUrl,
-  logo: `${siteUrl}/brand/hl-logo-gold.png`,
-  image: `${siteUrl}/opengraph-image`,
-  description:
-    "Conciergerie haut de gamme spécialisée dans la gestion locative courte durée à Nice et sur la Côte d'Azur.",
-  email: "contact@hl-conciergerie.com",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Nice",
-    addressRegion: "Provence-Alpes-Côte d'Azur",
-    postalCode: "06000",
-    addressCountry: "FR",
-  },
-  areaServed: [
-    { "@type": "City", name: "Nice" },
-    { "@type": "City", name: "Saint-Laurent-du-Var" },
-    { "@type": "Place", name: "Côte d'Azur" },
-  ],
-  serviceType: "Gestion locative courte durée premium",
-  priceRange: "€€€",
-};
-
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "H&L Conciergerie",
-  legalName: "HL GROUP SAS",
-  url: siteUrl,
-  logo: `${siteUrl}/brand/hl-logo-gold.png`,
-  email: "contact@hl-conciergerie.com",
-  founder: [
-    { "@type": "Person", name: "Guillaume Haas" },
-    { "@type": "Person", name: "Luis-Henry" },
-  ],
-  sameAs: [],
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Nice",
-    addressRegion: "Provence-Alpes-Côte d'Azur",
-    postalCode: "06000",
-    addressCountry: "FR",
-  },
+  name: SITE.name,
+  url: SITE_URL,
+  logo: `${SITE_URL}/icon.svg`,
+  image: `${SITE_URL}/opengraph-image`,
+  description: DESCRIPTION,
+  email: SITE.email,
+  address: POSTAL_ADDRESS,
+  areaServed: [{ "@type": "City", name: "Nice" }],
+  serviceType: "Gestion de locations courte durée",
 };
 
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "H&L Conciergerie",
-  url: siteUrl,
+  name: SITE.name,
+  url: SITE_URL,
   inLanguage: "fr-FR",
-  publisher: { "@type": "Organization", name: "HL GROUP SAS" },
-  potentialAction: {
-    "@type": "SearchAction",
-    target: `${siteUrl}/diagnostic`,
-    query: "required name=service",
-  },
 };
 
 export default function RootLayout({
@@ -127,23 +96,23 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${cormorant.variable} ${inter.variable} h-full antialiased`}
+      className={`${montserrat.variable} ${inter.variable} h-full antialiased`}
     >
       <head>
-        {/* Resource hints fonts Google : preconnect réduit la latence du
-            premier render des titres Cormorant Garamond / Inter. */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        {/* DNS prefetch des analytics — réduit le coût du premier ping */}
+        {/* Réduit le coût du premier appel à l'outil de mesure d'audience. */}
         <link rel="dns-prefetch" href="https://www.clarity.ms" />
       </head>
-      <body className="min-h-full flex flex-col bg-black text-bone">
+      <body className="flex min-h-full flex-col bg-creme text-marine">
+        <a
+          href="#contenu"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:font-display focus:text-sm focus:text-royal"
+        >
+          Aller au contenu
+        </a>
         <Header />
-        <main className="flex-1">{children}</main>
+        <main id="contenu" className="flex-1">
+          {children}
+        </main>
         <Footer />
         <Toaster position="top-right" richColors closeButton />
         <ClarityAnalytics />
@@ -151,12 +120,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(localBusinessJsonLd),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd),
           }}
         />
         <script

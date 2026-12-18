@@ -13,6 +13,7 @@ import {
   type DiagnosticInput,
   type DiagnosticResult,
 } from "@/lib/types/diagnostic";
+import { SITE } from "@/lib/site";
 
 /**
  * Route POST /api/diagnostic
@@ -251,7 +252,7 @@ function buildFallbackResult(input: DiagnosticInput): DiagnosticResult {
   const pointsForts: string[] = [];
   if (isPremiumArea)
     pointsForts.push(
-      `Adresse dans une zone premium de la Côte d'Azur (${input.area.replace(/-/g, " ")}) avec forte demande internationale.`,
+      `Adresse dans un secteur recherché (${input.area.replace(/-/g, " ")}) avec forte demande internationale.`,
     );
   if (input.view === "mer-panoramique")
     pointsForts.push(
@@ -285,33 +286,41 @@ function buildFallbackResult(input: DiagnosticInput): DiagnosticResult {
       "Installer une climatisation réversible pour débloquer la saison estivale.",
     );
   optimisationsPossibles.push(
-    "Investir dans un shooting photo professionnel et un home-staging soigné.",
+    "Faire réaliser des photos professionnelles et soigner la mise en scène du bien.",
   );
   optimisationsPossibles.push(
-    "Activer le pricing dynamique saisonnier H&L sur 12 plateformes simultanément.",
+    "Ajuster les prix au fil des saisons et diffuser le bien sur plusieurs plateformes.",
   );
   if (!input.pool && input.propertyType === "villa")
     optimisationsPossibles.push(
-      "Aménager un coin détente extérieur avec jacuzzi pour remonter l'ADR estival.",
+      "Aménager un coin détente extérieur pour relever le prix par nuit en été.",
     );
 
+  const standingLabel = {
+    standard: "standard",
+    bon: "bon",
+    haut: "haut de gamme",
+    "tres-haut": "très haut de gamme",
+    exceptionnel: "exceptionnel",
+  }[input.standing];
+
   const justification = [
-    `Estimation construite à partir de la médiane du marché niçois (132 EUR ADR, 78% d'occupation)`,
+    "Estimation construite à partir de la médiane du marché niçois (132 € par nuit, 78 % d'occupation),",
     isPremiumArea
-      ? `pondérée à la hausse par l'adresse premium`
-      : `calibrée sur les standards du quartier`,
+      ? "pondérée à la hausse par l'adresse recherchée"
+      : "calibrée sur les standards du quartier",
     input.view === "mer-panoramique" || input.view === "mer-partielle"
-      ? `et l'effet vue mer significatif sur les tarifs pratiqués`
-      : `et la typologie du bien`,
-    `. Le standing ${input.standing === "exceptionnel" ? "exceptionnel" : input.standing === "tres-haut" ? "très haut de gamme" : input.standing === "haut" ? "haut de gamme" : input.standing === "bon" ? "bon" : "standard"} cadre le positionnement tarifaire. Fourchette indicative basée sur les données Airbtics nov. 2024 à oct. 2025.`,
+      ? "et par l'effet de la vue mer sur les tarifs pratiqués."
+      : "et sur la typologie du bien.",
+    `Le standing déclaré (${standingLabel}) cadre le positionnement tarifaire. Fourchette indicative fondée sur les données Airbtics de novembre 2024 à octobre 2025.`,
   ].join(" ");
 
   const raisonPackRecommande =
     packRecommande === "signature"
-      ? "Un bien de ce calibre mérite l'accompagnement hôtelier complet du pack Signature, avec gestionnaire dédié et conciergerie propriétaire."
+      ? "Un bien de ce niveau appelle la formule Signature : un gestionnaire dédié et une préparation sur mesure à chaque arrivée."
       : packRecommande === "premium"
-        ? "Le pack Premium active la valorisation photo, le pricing dynamique et la multi-diffusion, levier principal d'optimisation du yield sur ce bien."
-        : "Le pack Essentiel couvre la gestion opérationnelle complète, adaptée au profil du bien et à son standing actuel.";
+        ? "La formule Premium ajoute les photos professionnelles, les prix ajustés au quotidien et une diffusion plus large : les principaux leviers pour ce bien."
+        : "La formule Essentiel couvre toute la gestion courante, ce qui convient au profil du bien et à son standing actuel.";
 
   return {
     revenuMensuelEstime: makeRange(monthlyCentral),
@@ -375,7 +384,7 @@ export async function POST(request: Request) {
   if (!apiKey) {
     if (process.env.NODE_ENV !== "production") {
       console.warn(
-        "[api/diagnostic] ANTHROPIC_API_KEY manquante — dev fallback heuristique utilisé.",
+        "[api/diagnostic] ANTHROPIC_API_KEY manquante : estimation heuristique, sans appel IA.",
       );
     }
     const fallback = buildFallbackResult(input);
@@ -415,8 +424,7 @@ export async function POST(request: Request) {
     }
     return NextResponse.json(
       {
-        error:
-          "Nous rencontrons une difficulté technique. Nos équipes ont été alertées. Vous pouvez nous écrire directement à contact@hl-conciergerie.com.",
+        error: `Nous n'avons pas pu calculer votre estimation. Merci de réessayer dans un instant ou de nous écrire à ${SITE.email}.`,
       },
       { status: 502 },
     );
